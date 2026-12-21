@@ -363,7 +363,7 @@ async function tryPin(p){
   if(!API){$('pinmsg').textContent='Trang chưa kết nối Google Sheet.';return false;}
   $('pinmsg').textContent='Đang kiểm tra…';
   try{const d=await api({pin:p,check:true});
-    if(d.ok){PIN=p;localStorage.setItem('pc27pin',p);$('pinmsg').textContent='';setAdmin(true);return true;}
+    if(d.ok){PIN=p;localStorage.setItem('pc27pin',p);$('pinmsg').textContent='';setAdmin(true);if(!$('banner').hidden)load();return true;}
     $('pinmsg').textContent='Sai mã BTC.';}catch(e){$('pinmsg').textContent='Không kiểm tra được, thử lại.';}
   return false;
 }
