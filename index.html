@@ -56,7 +56,7 @@ button.b:disabled{opacity:.5;cursor:default}
 .duo{display:grid;justify-items:center;gap:6px}
 .slot{width:100%;min-height:96px;border:2px solid #e5484d;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-weight:800;font-size:19px;line-height:1.2;text-transform:uppercase;background:var(--card);overflow-wrap:anywhere}
 .slot.top{color:#e5484d}
-.slot.bot{color:var(--ink)}
+.slot.bot,.slot.top.drawn{color:var(--ink)}
 .slot.empty{border-style:dashed;color:var(--mut);font-size:28px}
 .slot.pop{animation:pop .45s both}
 @keyframes pop{from{opacity:0;transform:scale(.5) rotate(-6deg)}to{opacity:1;transform:none}}
@@ -125,7 +125,7 @@ nav button.adm.on{background:var(--lime);color:var(--navy);border-color:var(--li
 {
 const $=i=>document.getElementById(i);
 const API=(window.POWERCUP_API||'').trim();
-const DEF={"ver":0,"men":["Tuân","Duy","Đạt","Huy","Hào","Phạm Minh","Tuấn Anh","Tân","Trần Bảo","Trí","Nam 11","Nam 12"].map(n=>({n,l:["Tuân","Duy","Đạt","Huy","Hào"].includes(n)})),"women":["Ngọc Đài","Ngọc Tình","Thanh Nhàn","Nguyên","Phương Linh","Hằng"].map(n=>({n,l:false})),"ev":{},"mixSel":[],"sc":{}};
+const DEF={"ver":0,"men":["Tuân","Duy","Đạt","Huy","Hào","Phạm Minh","Tuấn Anh","Tân","Trần Bảo","Trí","Nam 11","Nam 12"].map(n=>({n,l:["Tuân","Duy","Đạt","Huy","Hào"].includes(n)})),"women":["Ngọc Tình","Phương Linh","Thanh Nhàn","Ngọc Đài","Nguyên","Hằng"].map(n=>({n,l:["Ngọc Tình","Phương Linh","Thanh Nhàn"].includes(n)})),"ev":{},"mixSel":[],"sc":{}};
 let S0=JSON.parse(JSON.stringify(DEF));
 let S=JSON.parse(JSON.stringify(S0)),dirty=false,admin=false,PIN=localStorage.getItem('pc27pin')||'';
 const EV={nam:'Đôi nam',nu:'Đôi nữ',mix:'Đôi nam nữ'};
@@ -142,9 +142,12 @@ function drawPairs(e){
   const L=e==='nam'?S.men:S.women;
   const lead=L.filter(p=>p.l&&p.n.trim()).map(p=>p.n.trim());
   const rest=shuffle(L.filter(p=>!p.l&&p.n.trim()).map(p=>p.n.trim()));
-  if(lead.length<2)return 'Cần chọn ít nhất 2 trưởng nhóm.';
-  if(rest.length<lead.length)return 'Số người còn lại ('+rest.length+') ít hơn số trưởng nhóm ('+lead.length+').';
-  setEvent(e,lead.map((l,i)=>[l,rest[i]]),rest.slice(lead.length));
+  const np=Math.floor((lead.length+rest.length)/2);
+  if(np<2)return 'Cần ít nhất 4 người.';
+  if(lead.length>np)return 'Trưởng nhóm ('+lead.length+') nhiều hơn số cặp có thể ghép ('+np+'). Bỏ bớt trưởng nhóm.';
+  const pairs=lead.map((l,i)=>[l,rest[i]]);let k=lead.length;
+  while(pairs.length<np){pairs.push([rest[k],rest[k+1]]);k+=2;}
+  setEvent(e,pairs,rest.slice(k));
   return '';
 }
 function drawMix(){
@@ -251,14 +254,16 @@ function board(e){
     bot=E?E.pairs.map(p=>p[0]):top.map(()=>null);
     pool=E?E.bench:S.mixSel.slice();
   }else{
-    const L=e==='nam'?S.men:S.women;
+    const L=e==='nam'?S.men:S.women,np=Math.floor(names(L).length/2);
     top=E?E.pairs.map(p=>p[0]):names(L.filter(p=>p.l));
+    if(!E)while(top.length<np)top.push(null);
     bot=E?E.pairs.map(p=>p[1]):top.map(()=>null);
     pool=E?E.bench:names(L.filter(p=>!p.l));
   }
   if(!top.length)return '<p class="hint">'+(e==='mix'?'Chưa có danh sách nữ.':'Chưa chọn trưởng nhóm'+(admin?', tick ở danh sách bên dưới.':'.'))+'</p>';
   const anim=justDrawn===e;
-  let h='<div class="board">'+top.map((t,i)=>'<div class="duo"><div class="slot top">'+esc(t)+'</div><div class="x" aria-hidden="true">✕</div>'+
+  const nl=E?(e==='mix'?0:(e==='nam'?S.men:S.women).filter(p=>p.l&&p.n.trim()).length):top.length;
+  let h='<div class="board">'+top.map((t,i)=>'<div class="duo">'+(t==null?'<div class="slot empty">?</div>':'<div class="slot top'+(e!=='mix'&&i>=nl?' drawn'+(anim?' pop':''):'')+'"'+(anim&&e!=='mix'&&i>=nl?' style="animation-delay:'+(i*0.5)+'s"':'')+'>'+esc(t)+'</div>')+'<div class="x" aria-hidden="true">✕</div>'+
     (bot[i]?'<div class="slot bot'+(anim?' pop':'')+'"'+(anim?' style="animation-delay:'+(i*0.5)+'s"':'')+'>'+esc(bot[i])+'</div>':'<div class="slot empty">?</div>')+'</div>').join('')+'</div>';
   if(pool.length)h+='<div class="pool"><b>'+(E?'Chưa có cặp:':e==='mix'?'Nam bốc thăm:':'Bốc thăm:')+'</b>'+pool.map(n=>'<span>'+esc(n)+'</span>').join('')+'</div>';
   return h;
@@ -285,7 +290,7 @@ function pairsCard(e){
 function renderBoc(){
   if(!admin){$('boc').innerHTML='<h2>Bốc thăm</h2>'+(Object.keys(S.ev).length?'':'<p class="hint">BTC chưa bốc thăm. Trang tự cập nhật khi có kết quả.</p>')+'<div class="stack">'+['nam','nu','mix'].filter(e=>e!=='mix'||S.ev.mix||S.mixSel.length).map(pairsCard).join('')+'</div>';return;}
   $('boc').innerHTML='<h2>Bốc thăm</h2><div class="stack">'+pairsCard('nam')+pairsCard('nu')+pairsCard('mix')+'</div>'+
-    '<h2>Danh sách và trưởng nhóm</h2><p class="hint">Sửa tên, tick trưởng nhóm. Mỗi trưởng nhóm được ghép ngẫu nhiên với một bạn không phải trưởng nhóm. Từ 5 cặp trở lên sẽ tự chia 2 bảng, có bán kết và chung kết; 4 cặp trở xuống đánh vòng tròn rồi chung kết.</p>'+
+    '<h2>Danh sách và trưởng nhóm</h2><p class="hint">Sửa tên, tick trưởng nhóm. Mỗi trưởng nhóm được ghép ngẫu nhiên với một bạn không phải trưởng nhóm. Ô trưởng nhóm còn trống sẽ được bốc thăm từ những người còn lại. Từ 5 cặp trở lên sẽ tự chia 2 bảng, có bán kết và chung kết; 4 cặp trở xuống đánh vòng tròn rồi chung kết.</p>'+
     '<div class="grid">'+peopleCard('nam')+peopleCard('nu')+'</div>';
 }
 function side(m,x){
