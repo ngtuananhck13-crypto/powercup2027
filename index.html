@@ -54,20 +54,40 @@ button.b:disabled{opacity:.5;cursor:default}
 .stack{display:grid;gap:16px}
 .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;margin-top:14px}
 .duo{display:grid;justify-items:center;gap:6px}
-.slot{width:100%;min-height:96px;border:2px solid #e5484d;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-weight:800;font-size:19px;line-height:1.2;text-transform:uppercase;background:var(--card);overflow-wrap:anywhere}
+.slot{width:100%;min-height:150px;border:2px solid #e5484d;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-weight:800;font-size:19px;line-height:1.2;text-transform:uppercase;background:var(--card);overflow-wrap:anywhere}
 .slot.top{color:#e5484d}
 .slot.bot,.slot.top.drawn{color:var(--ink)}
+.slot.fire.drawn,.slot.fire.bot{color:#fff}
 .slot.empty{border-style:dashed;color:var(--mut);font-size:28px}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+.slot.fire{position:relative;isolation:isolate;flex-direction:column;gap:8px;color:#fff;border:3px solid transparent;border-radius:14px;
+  background:linear-gradient(180deg,#2b1206,#120805) padding-box,conic-gradient(from var(--a),#ff1f00,#ff8a00,#ffd23f,#ff5a00,#ff1f00,#ffb000,#ff1f00) border-box;
+  box-shadow:0 0 10px rgba(255,98,0,.75),0 0 26px rgba(255,46,0,.45),inset 0 0 18px rgba(255,90,0,.35);animation:spin 2.6s linear infinite;text-shadow:0 1px 6px rgba(255,80,0,.8)}
+.slot.fire.ice{background:linear-gradient(180deg,#071a33,#050c18) padding-box,conic-gradient(from var(--a),#0057ff,#00c8ff,#b5f4ff,#2a7bff,#0057ff,#00e0ff,#0057ff) border-box;
+  box-shadow:0 0 10px rgba(0,160,255,.75),0 0 26px rgba(0,90,255,.45),inset 0 0 18px rgba(0,150,255,.3);text-shadow:0 1px 6px rgba(0,160,255,.8)}
+.slot.fire::before{content:"";position:absolute;left:6%;right:6%;top:-30px;height:40px;z-index:-1;pointer-events:none;filter:blur(1.5px);transform-origin:50% 100%;
+  background:radial-gradient(ellipse 9% 100% at 12% 100%,#ffd23f 0,#ff7a00 45%,transparent 70%),radial-gradient(ellipse 11% 120% at 32% 100%,#fff3b0 0,#ff9a00 40%,transparent 70%),radial-gradient(ellipse 8% 90% at 52% 100%,#ffd23f 0,#ff5a00 45%,transparent 70%),radial-gradient(ellipse 12% 130% at 72% 100%,#fff3b0 0,#ff8a00 40%,transparent 70%),radial-gradient(ellipse 9% 95% at 90% 100%,#ffd23f 0,#ff4a00 45%,transparent 70%);
+  animation:flick 1.1s ease-in-out infinite alternate}
+.slot.fire::after{content:"";position:absolute;inset:auto 10% -16px;height:18px;z-index:-1;pointer-events:none;filter:blur(8px);background:radial-gradient(ellipse at 50% 0,rgba(255,90,0,.7),transparent 70%)}
+.slot.fire.ice::before{background:radial-gradient(ellipse 9% 100% at 12% 100%,#b5f4ff 0,#0090ff 45%,transparent 70%),radial-gradient(ellipse 11% 120% at 32% 100%,#ffffff 0,#00b4ff 40%,transparent 70%),radial-gradient(ellipse 8% 90% at 52% 100%,#b5f4ff 0,#0068ff 45%,transparent 70%),radial-gradient(ellipse 12% 130% at 72% 100%,#ffffff 0,#00a0ff 40%,transparent 70%),radial-gradient(ellipse 9% 95% at 90% 100%,#b5f4ff 0,#0057ff 45%,transparent 70%)}
+.slot.fire.ice::after{background:radial-gradient(ellipse at 50% 0,rgba(0,140,255,.7),transparent 70%)}
+@keyframes spin{to{--a:360deg}}
+@keyframes flick{0%{transform:scaleY(.8) skewX(-3deg);opacity:.8}50%{transform:scaleY(1.15) skewX(2deg);opacity:1}100%{transform:scaleY(.95) skewX(4deg);opacity:.9}}
+.av{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:900;overflow:hidden;flex:none;background:radial-gradient(circle at 30% 30%,#ffb347,#d62800);color:#fff;box-shadow:0 0 0 2px #ffd23f,0 0 12px rgba(255,120,0,.8)}
+.ice .av{background:radial-gradient(circle at 30% 30%,#6fd3ff,#0040c8);box-shadow:0 0 0 2px #b5f4ff,0 0 12px rgba(0,150,255,.8)}
+.av img{width:100%;height:100%;object-fit:cover}
+.nm{font-size:15px;line-height:1.2}
 .slot.pop{animation:pop .45s both}
+.slot.fire.pop{animation:pop .45s both,spin 2.6s linear infinite}
 @keyframes pop{from{opacity:0;transform:scale(.5) rotate(-6deg)}to{opacity:1;transform:none}}
 .duo .x{color:#3b5bdb;font-size:30px;font-weight:300;line-height:1}
 :root .duo .x{color:light-dark(#2f4ac0,#8fa6ff)}
 .pool{border:2px solid #e5484d;border-radius:12px;padding:12px 14px;margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pool b{color:#e5484d;font-size:14px;margin-right:4px}
 .pool span{background:var(--bg);border-radius:999px;padding:4px 12px;font-weight:600;font-size:15px}
-@media (prefers-reduced-motion:reduce){.slot.pop{animation:none}}
+@media (prefers-reduced-motion:reduce){.slot.pop,.slot.fire,.slot.fire::before{animation:none}}
 nav button{flex:none}
-@media (max-width:560px){.board{grid-template-columns:repeat(3,1fr);gap:8px}.slot{min-height:72px;font-size:14px;padding:6px;border-radius:10px}.slot.empty{font-size:22px}.duo .x{font-size:22px}}
+@media (max-width:560px){.board{grid-template-columns:repeat(3,1fr);gap:8px}.slot{min-height:72px;font-size:14px;padding:6px;border-radius:10px}.slot.empty{font-size:22px}.slot{min-height:118px}.av{width:46px;height:46px;font-size:19px}.nm{font-size:12px}.duo .x{font-size:22px}}
 .warn{background:light-dark(#fff4d6,#3a2d05);color:light-dark(#6b4b00,#ffd66b);border-radius:12px;padding:10px 14px;font-size:14px;margin:10px 0}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%}
@@ -121,6 +141,7 @@ nav button.adm.on{background:var(--lime);color:var(--navy);border-color:var(--li
 </main>
 <div class="savebar" id="savebar"><span id="msg">Có thay đổi chưa lưu</span><button class="b l" id="save">Lưu cho mọi người xem</button><button class="b g" id="undo" style="color:#fff">Huỷ thay đổi</button></div>
 <script src="config.js?v=2"></script>
+<script src="avatars.js?v=1"></script>
 <script id="app">
 {
 const $=i=>document.getElementById(i);
@@ -253,6 +274,10 @@ function peopleCard(e){
     '</div><div class="btns"><button class="b g" data-add="'+key+'">Thêm người</button>'+(L.length>2?'<button class="b g" data-del="'+key+'">Bớt người cuối</button>':'')+'</div></div>';
 }
 let justDrawn=null;
+const AV=window.POWERCUP_AVATARS||{};
+function card(n){const w=n.trim().split(/\s+/),img=AV[n.trim()];
+  return '<span class="av">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':esc((w[w.length-1]||'?')[0]))+'</span><span class="nm">'+esc(n)+'</span>';}
+
 function board(e){
   const E=S.ev[e],names=L=>L.filter(p=>p.n.trim()).map(p=>p.n.trim());
   let top,bot,pool;
@@ -270,8 +295,8 @@ function board(e){
   if(!top.length)return '<p class="hint">'+(e==='mix'?'Chưa có danh sách nữ.':'Chưa chọn trưởng nhóm'+(admin?', tick ở danh sách bên dưới.':'.'))+'</p>';
   const anim=justDrawn===e;
   const nl=E?(e==='mix'?0:(e==='nam'?S.men:S.women).filter(p=>p.l&&p.n.trim()).length):top.length;
-  let h='<div class="board">'+top.map((t,i)=>'<div class="duo">'+(t==null?'<div class="slot empty">?</div>':'<div class="slot top'+(e!=='mix'&&i>=nl?' drawn'+(anim?' pop':''):'')+'"'+(anim&&e!=='mix'&&i>=nl?' style="animation-delay:'+(i*0.5)+'s"':'')+'>'+esc(t)+'</div>')+'<div class="x" aria-hidden="true">✕</div>'+
-    (bot[i]?'<div class="slot bot'+(anim?' pop':'')+'"'+(anim?' style="animation-delay:'+(i*0.5)+'s"':'')+'>'+esc(bot[i])+'</div>':'<div class="slot empty">?</div>')+'</div>').join('')+'</div>';
+  let h='<div class="board">'+top.map((t,i)=>'<div class="duo">'+(t==null?'<div class="slot empty">?</div>':'<div class="slot fire top'+(e!=='mix'&&i>=nl?' ice drawn'+(anim?' pop':''):'')+'"'+(anim&&e!=='mix'&&i>=nl?' style="animation-delay:'+(i*0.5)+'s"':'')+'>'+card(t)+'</div>')+'<div class="x" aria-hidden="true">✕</div>'+
+    (bot[i]?'<div class="slot fire ice bot'+(anim?' pop':'')+'"'+(anim?' style="animation-delay:'+(i*0.5)+'s"':'')+'>'+card(bot[i])+'</div>':'<div class="slot empty">?</div>')+'</div>').join('')+'</div>';
   if(pool.length)h+='<div class="pool"><b>'+(E?'Chưa có cặp:':e==='mix'?'Nam bốc thăm:':'Bốc thăm:')+'</b>'+pool.map(n=>'<span>'+esc(n)+'</span>').join('')+'</div>';
   return h;
 }
