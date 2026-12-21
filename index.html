@@ -51,6 +51,23 @@ button.b:disabled{opacity:.5;cursor:default}
 .pair{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;background:var(--bg);font-weight:600}
 .pair i{font-style:normal;font-size:12px;font-weight:800;background:var(--lime);color:var(--navy);border-radius:6px;padding:2px 7px}
 .bench{color:var(--mut);font-size:14px;margin-top:8px}
+.stack{display:grid;gap:16px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;margin-top:14px}
+.duo{display:grid;justify-items:center;gap:6px}
+.slot{width:100%;min-height:96px;border:2px solid #e5484d;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-weight:800;font-size:19px;line-height:1.2;text-transform:uppercase;background:var(--card);overflow-wrap:anywhere}
+.slot.top{color:#e5484d}
+.slot.bot{color:var(--ink)}
+.slot.empty{border-style:dashed;color:var(--mut);font-size:28px}
+.slot.pop{animation:pop .45s both}
+@keyframes pop{from{opacity:0;transform:scale(.5) rotate(-6deg)}to{opacity:1;transform:none}}
+.duo .x{color:#3b5bdb;font-size:30px;font-weight:300;line-height:1}
+:root .duo .x{color:light-dark(#2f4ac0,#8fa6ff)}
+.pool{border:2px solid #e5484d;border-radius:12px;padding:12px 14px;margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pool b{color:#e5484d;font-size:14px;margin-right:4px}
+.pool span{background:var(--bg);border-radius:999px;padding:4px 12px;font-weight:600;font-size:15px}
+@media (prefers-reduced-motion:reduce){.slot.pop{animation:none}}
+nav button{flex:none}
+@media (max-width:560px){.board{grid-template-columns:repeat(3,1fr);gap:8px}.slot{min-height:72px;font-size:14px;padding:6px;border-radius:10px}.slot.empty{font-size:22px}.duo .x{font-size:22px}}
 .warn{background:light-dark(#fff4d6,#3a2d05);color:light-dark(#6b4b00,#ffd66b);border-radius:12px;padding:10px 14px;font-size:14px;margin:10px 0}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%}
@@ -108,7 +125,7 @@ nav button.adm.on{background:var(--lime);color:var(--navy);border-color:var(--li
 {
 const $=i=>document.getElementById(i);
 const API=(window.POWERCUP_API||'').trim();
-const DEF={"ver":0,"men":["Phạm Minh","Tuấn Anh","Tân","Trần Bảo","Huy","Duy","Đạt","Tuân","Trí","Nam 10","Nam 11","Nam 12"].map(n=>({n,l:false})),"women":["Ngọc Đài","Ngọc Tình","Thanh Nhàn","Nguyên","Phương Linh","Hằng"].map(n=>({n,l:false})),"ev":{},"mixSel":[],"sc":{}};
+const DEF={"ver":0,"men":["Tuân","Duy","Đạt","Huy","Hào","Phạm Minh","Tuấn Anh","Tân","Trần Bảo","Trí","Nam 11","Nam 12"].map(n=>({n,l:["Tuân","Duy","Đạt","Huy","Hào"].includes(n)})),"women":["Ngọc Đài","Ngọc Tình","Thanh Nhàn","Nguyên","Phương Linh","Hằng"].map(n=>({n,l:false})),"ev":{},"mixSel":[],"sc":{}};
 let S0=JSON.parse(JSON.stringify(DEF));
 let S=JSON.parse(JSON.stringify(S0)),dirty=false,admin=false,PIN=localStorage.getItem('pc27pin')||'';
 const EV={nam:'Đôi nam',nu:'Đôi nữ',mix:'Đôi nam nữ'};
@@ -225,6 +242,27 @@ function peopleCard(e){
     L.map((p,i)=>'<div class="prow"><input type="text" id="'+key+'-'+i+'" data-k="'+key+'" data-i="'+i+'" value="'+esc(p.n)+'" aria-label="Tên"><label class="ld"><input type="checkbox" data-lk="'+key+'" data-i="'+i+'"'+(p.l?' checked':'')+'> Trưởng nhóm</label></div>').join('')+
     '</div><div class="btns"><button class="b g" data-add="'+key+'">Thêm người</button>'+(L.length>2?'<button class="b g" data-del="'+key+'">Bớt người cuối</button>':'')+'</div></div>';
 }
+let justDrawn=null;
+function board(e){
+  const E=S.ev[e],names=L=>L.filter(p=>p.n.trim()).map(p=>p.n.trim());
+  let top,bot,pool;
+  if(e==='mix'){
+    top=E?E.pairs.map(p=>p[1]):names(S.women);
+    bot=E?E.pairs.map(p=>p[0]):top.map(()=>null);
+    pool=E?E.bench:S.mixSel.slice();
+  }else{
+    const L=e==='nam'?S.men:S.women;
+    top=E?E.pairs.map(p=>p[0]):names(L.filter(p=>p.l));
+    bot=E?E.pairs.map(p=>p[1]):top.map(()=>null);
+    pool=E?E.bench:names(L.filter(p=>!p.l));
+  }
+  if(!top.length)return '<p class="hint">'+(e==='mix'?'Chưa có danh sách nữ.':'Chưa chọn trưởng nhóm'+(admin?', tick ở danh sách bên dưới.':'.'))+'</p>';
+  const anim=justDrawn===e;
+  let h='<div class="board">'+top.map((t,i)=>'<div class="duo"><div class="slot top">'+esc(t)+'</div><div class="x" aria-hidden="true">✕</div>'+
+    (bot[i]?'<div class="slot bot'+(anim?' pop':'')+'"'+(anim?' style="animation-delay:'+(i*0.5)+'s"':'')+'>'+esc(bot[i])+'</div>':'<div class="slot empty">?</div>')+'</div>').join('')+'</div>';
+  if(pool.length)h+='<div class="pool"><b>'+(E?'Chưa có cặp:':e==='mix'?'Nam bốc thăm:':'Bốc thăm:')+'</b>'+pool.map(n=>'<span>'+esc(n)+'</span>').join('')+'</div>';
+  return h;
+}
 function pairsCard(e){
   const E=S.ev[e];
   let h='<div class="card"><h3>'+EV[e]+'</h3>';
@@ -238,17 +276,17 @@ function pairsCard(e){
   }else{
     h+='<div class="btns"><button class="b" data-draw="'+e+'">'+(E?'Bốc thăm lại':'Bốc thăm')+' '+EV[e].toLowerCase()+'</button></div>';
   }
-  h+='<div class="warn" id="w-'+e+'" hidden></div>';
+  h+='<div class="warn" id="w-'+e+'" hidden></div>'+board(e);
   if(E){
     E.groups.forEach((g,gi)=>{h+='<div class="pairs"><b style="font-size:14px">'+(E.groups.length>1?'Bảng '+'AB'[gi]:'Vòng tròn')+'</b>'+g.map(i=>'<div class="pair"><i>'+(i+1)+'</i>'+esc(E.pairs[i].join(' / '))+'</div>').join('')+'</div>';});
-    if(E.bench.length)h+='<div class="bench">Chưa có cặp: '+esc(E.bench.join(', '))+'</div>';
   }
   return h+'</div>';
 }
 function renderBoc(){
-  if(!admin){$('boc').innerHTML='<h2>Kết quả bốc thăm</h2>'+(Object.keys(S.ev).length?'':'<p class="hint">BTC chưa bốc thăm. Trang tự cập nhật khi có kết quả.</p>')+'<div class="grid">'+['nam','nu','mix'].filter(e=>S.ev[e]).map(pairsCard).join('')+'</div>';return;}
-  $('boc').innerHTML='<h2>Danh sách và trưởng nhóm</h2><p class="hint">Sửa tên, tick trưởng nhóm. Mỗi trưởng nhóm được ghép ngẫu nhiên với một bạn không phải trưởng nhóm. Từ 5 cặp trở lên sẽ tự chia 2 bảng, có bán kết và chung kết; 4 cặp trở xuống đánh vòng tròn rồi chung kết.</p>'+
-    '<div class="grid">'+peopleCard('nam')+peopleCard('nu')+'</div><h2>Kết quả bốc thăm</h2><div class="grid">'+pairsCard('nam')+pairsCard('nu')+pairsCard('mix')+'</div>';
+  if(!admin){$('boc').innerHTML='<h2>Bốc thăm</h2>'+(Object.keys(S.ev).length?'':'<p class="hint">BTC chưa bốc thăm. Trang tự cập nhật khi có kết quả.</p>')+'<div class="stack">'+['nam','nu','mix'].filter(e=>e!=='mix'||S.ev.mix||S.mixSel.length).map(pairsCard).join('')+'</div>';return;}
+  $('boc').innerHTML='<h2>Bốc thăm</h2><div class="stack">'+pairsCard('nam')+pairsCard('nu')+pairsCard('mix')+'</div>'+
+    '<h2>Danh sách và trưởng nhóm</h2><p class="hint">Sửa tên, tick trưởng nhóm. Mỗi trưởng nhóm được ghép ngẫu nhiên với một bạn không phải trưởng nhóm. Từ 5 cặp trở lên sẽ tự chia 2 bảng, có bán kết và chung kết; 4 cặp trở xuống đánh vòng tròn rồi chung kết.</p>'+
+    '<div class="grid">'+peopleCard('nam')+peopleCard('nu')+'</div>';
 }
 function side(m,x){
   const i=x==='a'?m.a:m.b,lab=x==='a'?m.la:m.lb;
@@ -299,7 +337,7 @@ document.addEventListener('change',ev=>{
 });
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('button');if(!t)return;
-  if(t.dataset.draw){const e=t.dataset.draw;const err=e==='mix'?drawMix():drawPairs(e);render();if(err){const w=$('w-'+e);w.textContent=err;w.hidden=false;}return;}
+  if(t.dataset.draw){const e=t.dataset.draw;const err=e==='mix'?drawMix():drawPairs(e);if(!err)justDrawn=e;render();justDrawn=null;if(err){const w=$('w-'+e);w.textContent=err;w.hidden=false;}return;}
   if(t.dataset.add){const L=S[t.dataset.add];L.push({n:(t.dataset.add==='men'?'Nam ':'Nữ ')+(L.length+1),l:false});touch();renderBoc();return;}
   if(t.dataset.del){S[t.dataset.del].pop();touch();renderBoc();return;}
   if(t.id==='sug'){
