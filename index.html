@@ -176,6 +176,20 @@ nav button.adm.on{background:var(--lime);color:var(--navy);border-color:var(--li
 .lc-bar{color:#fff}
 .plat .lc-bar{color:#fff}
 .lc.gold{background:linear-gradient(145deg,#fff7c9,#ffcc33 18%,#d98b00 34%,#ffe27a 52%,#e09a10 70%,#fff0a8 86%,#ffb000)}
+
+/* thin clean frame */
+.lc{padding:2px;border-radius:12px;box-shadow:0 6px 16px rgba(11,31,58,.22)}
+.lc .cn{display:none}
+.duo{padding-top:0}
+.lc-in{border:0;border-radius:10px;overflow:hidden;box-shadow:none}
+.plat .lc-in{border:0;box-shadow:none}
+.lc-por{margin:0;border:0;border-radius:0}
+.lc-por::before,.lc-por::after{display:none}
+.lc-role{margin-top:6px}
+.lc-name{margin:3px 8px 6px;border:0;border-radius:6px}
+.lc-bar{margin:0 8px 8px}
+.lc::after{inset:2px;border-radius:10px}
+@media (max-width:560px){.lc{padding:2px}.lc-name{margin:2px 4px 4px}}
 </style>
 </head>
 <body>
