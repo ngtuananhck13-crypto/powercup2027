@@ -150,11 +150,18 @@ function drawPairs(e){
   setEvent(e,pairs,rest.slice(k));
   return '';
 }
+function mixPool(){
+  const all=S.men.map(p=>p.n.trim()).filter(Boolean);
+  const ko=koMatches('nam').filter(m=>m.ko===1);
+  if(!ko.length||!ko.every(m=>m.a!=null&&m.b!=null))return{men:all,out:false};
+  const still=new Set();ko.forEach(m=>[m.a,m.b].forEach(i=>S.ev.nam.pairs[i].forEach(n=>still.add(n))));
+  return{men:all.filter(n=>!still.has(n)),out:true};
+}
 function drawMix(){
-  const men=shuffle(S.mixSel.filter(n=>S.men.some(p=>p.n.trim()===n)));
-  const wom=shuffle(S.women.map(p=>p.n.trim()).filter(Boolean));
+  const men=shuffle(mixPool().men);
+  const wom=S.women.map(p=>p.n.trim()).filter(Boolean);
   const k=Math.min(men.length,wom.length);
-  if(k<2)return 'Cần chọn ít nhất 2 bạn nam để ghép với nữ.';
+  if(k<2)return 'Cần ít nhất 2 bạn nam để ghép với nữ.';
   setEvent('mix',wom.slice(0,k).map((w,i)=>[men[i],w]),men.slice(k).concat(wom.slice(k)));
   return '';
 }
@@ -252,7 +259,7 @@ function board(e){
   if(e==='mix'){
     top=E?E.pairs.map(p=>p[1]):names(S.women);
     bot=E?E.pairs.map(p=>p[0]):top.map(()=>null);
-    pool=E?E.bench:S.mixSel.slice();
+    pool=E?E.bench:mixPool().men;
   }else{
     const L=e==='nam'?S.men:S.women,np=Math.floor(names(L).length/2);
     top=E?E.pairs.map(p=>p[0]):names(L.filter(p=>p.l));
@@ -272,12 +279,8 @@ function pairsCard(e){
   const E=S.ev[e];
   let h='<div class="card"><h3>'+EV[e]+'</h3>';
   if(!admin){}else if(e==='mix'){
-    const inNam=new Set((S.ev.nam?.pairs||[]).flat());
-    const ko=koMatches('nam'),still=new Set();
-    ko.filter(m=>m.ko===1).forEach(m=>{if(m.a!=null)S.ev.nam.pairs[m.a].forEach(n=>still.add(n));if(m.b!=null)S.ev.nam.pairs[m.b].forEach(n=>still.add(n));});
-    h+='<p class="hint">Chọn các bạn nam sẽ ghép ngẫu nhiên với nữ. Nút gợi ý chọn sẵn các bạn nam không vào bán kết hoặc chưa có cặp đôi nam.</p><div class="plist">'+
-      S.men.filter(p=>p.n.trim()).map((p,i)=>'<label class="ld" style="color:var(--ink)"><input type="checkbox" data-mix="'+esc(p.n.trim())+'"'+(S.mixSel.includes(p.n.trim())?' checked':'')+'> '+esc(p.n)+(inNam.has(p.n.trim())&&!still.has(p.n.trim())&&ko.some(m=>m.ko===1&&m.a!=null)?' <span style="color:var(--mut)">(bị loại)</span>':'')+'</label>').join('')+
-      '</div><div class="btns"><button class="b g" id="sug">Gợi ý: chọn nam bị loại</button><button class="b" data-draw="mix">'+(E?'Bốc thăm lại':'Bốc thăm')+' đôi nam nữ</button></div>';
+    const mp=mixPool();
+    h+='<p class="hint">'+(mp.out?'Nam bốc thăm là các bạn bị loại ở vòng bảng đôi nam.':'Khi đôi nam có kết quả vòng bảng, nam bốc thăm sẽ là các bạn bị loại. Hiện chưa có kết quả nên bốc từ tất cả nam.')+'</p><div class="btns"><button class="b" data-draw="mix">'+(E?'Bốc thăm lại':'Bốc thăm')+' đôi nam nữ</button></div>';
   }else{
     h+='<div class="btns"><button class="b" data-draw="'+e+'">'+(E?'Bốc thăm lại':'Bốc thăm')+' '+EV[e].toLowerCase()+'</button></div>';
   }
@@ -288,7 +291,7 @@ function pairsCard(e){
   return h+'</div>';
 }
 function renderBoc(){
-  if(!admin){$('boc').innerHTML='<h2>Bốc thăm</h2>'+(Object.keys(S.ev).length?'':'<p class="hint">BTC chưa bốc thăm. Trang tự cập nhật khi có kết quả.</p>')+'<div class="stack">'+['nam','nu','mix'].filter(e=>e!=='mix'||S.ev.mix||S.mixSel.length).map(pairsCard).join('')+'</div>';return;}
+  if(!admin){$('boc').innerHTML='<h2>Bốc thăm</h2>'+(Object.keys(S.ev).length?'':'<p class="hint">BTC chưa bốc thăm. Trang tự cập nhật khi có kết quả.</p>')+'<div class="stack">'+['nam','nu','mix'].filter(e=>e!=='mix'||S.ev.mix).map(pairsCard).join('')+'</div>';return;}
   $('boc').innerHTML='<h2>Bốc thăm</h2><div class="stack">'+pairsCard('nam')+pairsCard('nu')+pairsCard('mix')+'</div>'+
     '<h2>Danh sách và trưởng nhóm</h2><p class="hint">Sửa tên, tick trưởng nhóm. Mỗi trưởng nhóm được ghép ngẫu nhiên với một bạn không phải trưởng nhóm. Ô trưởng nhóm còn trống sẽ được bốc thăm từ những người còn lại. Từ 5 cặp trở lên sẽ tự chia 2 bảng, có bán kết và chung kết; 4 cặp trở xuống đánh vòng tròn rồi chung kết.</p>'+
     '<div class="grid">'+peopleCard('nam')+peopleCard('nu')+'</div>';
