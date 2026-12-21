@@ -58,7 +58,7 @@ button.b:disabled{opacity:.5;cursor:default}
 .slot.top{color:#e5484d}
 .slot.bot,.slot.top.drawn{color:var(--ink)}
 .slot.fire.drawn,.slot.fire.bot{color:#fff}
-.slot.empty{border-style:dashed;color:var(--mut);font-size:28px}
+.slot.empty{border-style:dashed;color:var(--mut);font-size:28px;margin-top:14px}
 .slot.fire{position:relative;isolation:isolate;flex-direction:column;gap:8px;color:#fff3cf;border:3px solid transparent;border-radius:16px;overflow:visible;margin-top:14px;
   background:radial-gradient(120% 80% at 50% 0,#22406e 0,#0c1a33 60%,#070f20 100%) padding-box,linear-gradient(160deg,#fff6c8,#e7b443 22%,#8a5a12 45%,#f6d777 62%,#a06d18 82%,#fff1b0) border-box;
   box-shadow:0 0 0 1px #3a2606,0 6px 18px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,230,150,.35),inset 0 0 22px rgba(62,197,255,.18);text-shadow:0 1px 2px rgba(0,0,0,.6);letter-spacing:.02em}
@@ -71,7 +71,7 @@ button.b:disabled{opacity:.5;cursor:default}
 .av{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:900;overflow:hidden;flex:none;color:#fff6c8;background:radial-gradient(circle at 35% 30%,#2f5a96,#0d1d3a);border:3px solid transparent;background-clip:padding-box;box-shadow:0 0 0 3px #e7b443,0 0 0 5px #5a3a08,0 0 14px rgba(62,197,255,.45)}
 .ice .av{color:#eafffb;background:radial-gradient(circle at 35% 30%,#2f7b7c,#0b2a2e);box-shadow:0 0 0 3px #9fe3d8,0 0 0 5px #1d4f52,0 0 14px rgba(127,214,201,.45)}
 .av img{width:100%;height:100%;object-fit:cover}
-.nm{font-size:15px;line-height:1.2}
+.nm{font-size:16px;line-height:1.2;text-transform:none}
 .slot.pop{animation:pop .45s both}
 .slot.fire.pop{animation:pop .45s both}
 @keyframes pop{from{opacity:0;transform:scale(.5) rotate(-6deg)}to{opacity:1;transform:none}}
@@ -270,8 +270,10 @@ function peopleCard(e){
 }
 let justDrawn=null;
 const AV=window.POWERCUP_AVATARS||{};
+const SKIP=new Set('nguyễn trần lê phạm hoàng huỳnh phan vũ võ đặng bùi đỗ hồ ngô dương lý đinh trương mai cao lâm thị văn ngọc thanh phương thu kim hồng'.split(' '));
+function short(n){const t=n.trim(),g=S.women.some(p=>p.n.trim()===t)?'Ms ':'Mr ';let w=t.split(/\s+/);while(w.length>1&&SKIP.has(w[0].toLowerCase()))w=w.slice(1);return g+w.join(' ');}
 function card(n){const w=n.trim().split(/\s+/),img=AV[n.trim()];
-  return '<span class="av">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':esc((w[w.length-1]||'?')[0]))+'</span><span class="nm">'+esc(n)+'</span>';}
+  return '<span class="av">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':esc((w[w.length-1]||'?')[0]))+'</span><span class="nm">'+esc(short(n))+'</span>';}
 
 function board(e){
   const E=S.ev[e],names=L=>L.filter(p=>p.n.trim()).map(p=>p.n.trim());
@@ -292,7 +294,7 @@ function board(e){
   const nl=E?(e==='mix'?0:(e==='nam'?S.men:S.women).filter(p=>p.l&&p.n.trim()).length):top.length;
   let h='<div class="board">'+top.map((t,i)=>'<div class="duo">'+(t==null?'<div class="slot empty">?</div>':'<div class="slot fire top'+(e!=='mix'&&i>=nl?' ice drawn'+(anim?' pop':''):'')+'"'+(anim&&e!=='mix'&&i>=nl?' style="animation-delay:'+(i*0.5)+'s"':'')+'>'+card(t)+'</div>')+'<div class="x" aria-hidden="true">✕</div>'+
     (bot[i]?'<div class="slot fire ice bot'+(anim?' pop':'')+'"'+(anim?' style="animation-delay:'+(i*0.5)+'s"':'')+'>'+card(bot[i])+'</div>':'<div class="slot empty">?</div>')+'</div>').join('')+'</div>';
-  if(pool.length)h+='<div class="pool"><b>'+(E?'Chưa có cặp:':e==='mix'?'Nam bốc thăm:':'Bốc thăm:')+'</b>'+pool.map(n=>'<span>'+esc(n)+'</span>').join('')+'</div>';
+  if(pool.length)h+='<div class="pool"><b>'+(E?'Chưa có cặp:':e==='mix'?'Nam bốc thăm:':'Bốc thăm:')+'</b>'+pool.map(n=>'<span>'+esc(short(n))+'</span>').join('')+'</div>';
   return h;
 }
 function pairsCard(e){
