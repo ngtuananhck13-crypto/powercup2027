@@ -192,6 +192,27 @@ nav button.adm.on{background:var(--lime);color:var(--navy);border-color:var(--li
 @media (max-width:560px){.lc{padding:2px}.lc-name{margin:2px 4px 4px}}
 .lc-por>svg.ani{width:74%;height:auto;margin:0;color:#fff;filter:drop-shadow(0 0 10px rgba(255,255,255,.35)) drop-shadow(0 4px 6px rgba(0,0,0,.35))}
 .lc-por>img.ani-img{position:static;width:92%;height:auto;object-fit:contain}
+
+.hero{background:linear-gradient(120deg,#0b1f3a,#123a8f 60%,#3d6a00);color:#fff;border-radius:18px;padding:28px 24px;margin-top:8px}
+.hero h2{font-size:clamp(30px,6vw,48px);margin:4px 0 8px;font-weight:900;color:#c6f432}
+.hero p{margin:0;max-width:720px;color:#dfe7f3}.hero .kick{font-weight:700;color:#fff}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:16px 0}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:2px}
+.fact span{font-size:13px;color:var(--mut)}.fact b{font-size:16px}
+.ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.vbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 16px}
+.vbar label{display:flex;gap:8px;align-items:center;font-weight:700}
+.vbar select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.aos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px}
+.ao{align-content:start;position:relative;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:6px;cursor:pointer}
+.ao.on{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.ao.top{border-color:#e2b24a}
+.ao .crown{position:absolute;top:10px;right:10px;background:#e2b24a;color:#2a1a04;font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px}
+.jsy{width:100%;height:auto;max-height:220px}
+.aoname{font-weight:800;font-size:17px}
+.aov{display:flex;gap:8px;align-items:center;font-weight:600}.aov input{width:20px;height:20px;accent-color:#3d6a00}
+.meter{height:8px;background:var(--bg);border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;background:linear-gradient(90deg,#c6f432,#3d6a00)}
+.aoc{font-size:14px;font-weight:700}.aowho{font-size:13px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -205,17 +226,21 @@ nav button.adm.on{background:var(--lime);color:var(--navy);border-color:var(--li
   </div>
   <div class="login" id="login"><input type="password" id="pin" placeholder="Mã BTC" autocomplete="current-password" aria-label="Mã BTC"><button class="b l" id="pinok">Vào chế độ BTC</button><span class="upd" id="pinmsg"></span></div>
   <nav role="tablist">
-    <button role="tab" data-t="boc" aria-selected="true">Bốc thăm</button>
+    <button role="tab" data-t="gt" aria-selected="true">Giới thiệu</button>
+    <button role="tab" data-t="boc" aria-selected="false">Bốc thăm</button>
     <button role="tab" data-t="lich" aria-selected="false">Lịch thi đấu</button>
     <button role="tab" data-t="bxh" aria-selected="false">Bảng xếp hạng</button>
+    <button role="tab" data-t="ao" aria-selected="false">Chọn áo</button>
     <span style="flex:1"></span><span class="upd" id="upd"></span><button class="adm" id="adm">BTC</button>
   </nav>
 </div></header>
 <main class="wrap">
   <div class="banner" id="banner" hidden></div>
-  <section id="boc" class="on"></section>
+  <section id="gt" class="on"></section>
+  <section id="boc"></section>
   <section id="lich"></section>
   <section id="bxh"></section>
+  <section id="ao"></section>
   <p class="note" style="text-align:center">Biểu tượng thú: game-icons.net (CC BY 3.0)</p>
 </main>
 <div class="savebar" id="savebar"><span id="msg">Có thay đổi chưa lưu</span><button class="b l" id="save">Lưu cho mọi người xem</button><button class="b g" id="undo" style="color:#fff">Huỷ thay đổi</button></div>
@@ -444,11 +469,11 @@ function renderBxh(){
   }
   $('bxh').innerHTML=h||'<h2>Bảng xếp hạng</h2><p class="hint">Chưa bốc thăm.</p>';
 }
-function render(){renderStats();renderBoc();renderLich();renderBxh();}
+function render(){renderStats();renderGt();renderBoc();renderLich();renderBxh();renderAo();}
 
 /* ---------- events ---------- */
 document.querySelector('nav').addEventListener('click',ev=>{const b=ev.target.closest('button[data-t]');if(!b)return;show(b.dataset.t);location.hash=b.dataset.t;});
-function show(t){if(!['boc','lich','bxh'].includes(t))t='boc';document.querySelectorAll('nav button[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===t));}
+function show(t){if(!['gt','boc','lich','bxh','ao'].includes(t))t='gt';document.querySelectorAll('nav button[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===t));}
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 document.addEventListener('change',ev=>{
   const t=ev.target;
@@ -469,6 +494,84 @@ document.addEventListener('click',ev=>{
     S.mixSel=S.men.map(p=>p.n.trim()).filter(n=>n&&(!ready?!(S.ev.nam?.pairs||[]).flat().includes(n):!still.has(n)));
     touch();renderBoc();return;}
 });
+/* ---------- Giới thiệu & chọn áo ---------- */
+let VOTES=[],myPicks=null;
+const AO=[
+ {id:'navy-lime',name:'Navy Lime',base:'#0b1f3a',acc:'#c6f432',trim:'#c6f432',pat:'slash',ink:'#fff'},
+ {id:'crimson',name:'Crimson Đen',base:'#c8102e',acc:'#151515',trim:'#151515',pat:'sleeve',ink:'#fff'},
+ {id:'ice-chevron',name:'Trắng Chevron',base:'#f6f8fc',acc:'#1565ff',trim:'#0b1f3a',pat:'chevron',ink:'#0b1f3a'},
+ {id:'black-gold',name:'Đen Vàng',base:'#141414',acc:'#e2b24a',trim:'#e2b24a',pat:'pin',ink:'#e2b24a'},
+ {id:'ocean',name:'Sóng Biển',base:'#0067c8',acc:'#19e0c6',trim:'#ffffff',pat:'wave',ink:'#fff'},
+ {id:'sunset',name:'Hoàng Hôn',base:'#ff8a00',acc:'#e8204f',trim:'#ffffff',pat:'fade',ink:'#fff'}
+];
+const SIZES=['S','M','L','XL','2XL','3XL'];
+function jersey(a){
+  const id='j'+a.id,body='M95 22 L125 12 C135 32 165 32 175 12 L205 22 L268 58 L246 114 L222 103 L222 300 C180 309 120 309 78 300 L78 103 L54 114 L32 58 Z';
+  let pat='';
+  if(a.pat==='slash')pat='<path d="M40 250 L260 70 L260 112 L40 292 Z" fill="'+a.acc+'"/><path d="M40 226 L260 46 L260 56 L40 236 Z" fill="'+a.acc+'" opacity=".6"/>';
+  if(a.pat==='sleeve')pat='<path d="M205 22 L268 58 L246 114 L222 103 Z M95 22 L32 58 L54 114 L78 103 Z" fill="'+a.acc+'"/><path d="M78 230 L222 190 L222 310 L78 310 Z" fill="'+a.acc+'" opacity=".85"/><path d="M78 222 L222 182 L222 190 L78 230 Z" fill="#fff" opacity=".8"/>';
+  if(a.pat==='chevron')pat=[150,190,230].map(y=>'<path d="M60 '+(y-40)+' L150 '+y+' L240 '+(y-40)+' L240 '+(y-22)+' L150 '+(y+18)+' L60 '+(y-22)+' Z" fill="'+a.acc+'" opacity="'+(y===150?1:y===190?.7:.4)+'"/>').join('');
+  if(a.pat==='pin'){for(let x=90;x<220;x+=14)pat+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="320" stroke="'+a.acc+'" stroke-width="1.4" opacity=".55"/>';pat+='<path d="M205 22 L268 58 L262 72 L200 36 Z M95 22 L32 58 L38 72 L100 36 Z" fill="'+a.acc+'"/>';}
+  if(a.pat==='wave')pat='<path d="M30 200 C80 160 120 240 170 200 C210 168 240 200 270 186 L270 320 L30 320 Z" fill="'+a.acc+'"/><path d="M30 186 C80 146 120 226 170 186 C210 154 240 186 270 172 L270 184 C240 198 210 166 170 198 C120 238 80 158 30 198 Z" fill="#fff" opacity=".7"/>';
+  if(a.pat==='fade')pat='<rect width="300" height="320" fill="url(#'+id+'g)"/><path d="M60 300 L240 60 L250 66 L70 306 Z" fill="#fff" opacity=".8"/><path d="M80 300 L250 80 L252 96 L94 306 Z" fill="#fff" opacity=".35"/>';
+  return '<svg viewBox="0 0 300 320" class="jsy" role="img" aria-label="Áo '+esc(a.name)+'"><defs><clipPath id="'+id+'c"><path d="'+body+'"/></clipPath>'+
+    '<linearGradient id="'+id+'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+a.base+'"/><stop offset="1" stop-color="'+a.acc+'"/></linearGradient>'+
+    '<linearGradient id="'+id+'s" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs>'+
+    '<g clip-path="url(#'+id+'c)"><rect width="300" height="320" fill="'+a.base+'"/>'+pat+'<rect width="300" height="320" fill="url(#'+id+'s)"/></g>'+
+    '<path d="'+body+'" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2"/>'+
+    '<path d="M125 12 C135 32 165 32 175 12" fill="none" stroke="'+a.trim+'" stroke-width="7" stroke-linecap="round"/>'+
+    '<path d="M222 103 L246 114 M78 103 L54 114" stroke="'+a.trim+'" stroke-width="5"/>'+
+    '<text x="186" y="84" text-anchor="middle" font-family="Be Vietnam Pro,sans-serif" font-weight="900" font-size="15" fill="'+a.ink+'">POWER</text>'+
+    '<text x="186" y="101" text-anchor="middle" font-family="Be Vietnam Pro,sans-serif" font-weight="900" font-size="15" fill="'+a.ink+'">CUP</text>'+
+    '<circle cx="112" cy="86" r="13" fill="none" stroke="'+a.ink+'" stroke-width="2.5"/><text x="112" y="91" text-anchor="middle" font-family="Be Vietnam Pro,sans-serif" font-weight="900" font-size="12" fill="'+a.ink+'">27</text>'+
+    '</svg>';
+}
+function allNames(){return S.men.concat(S.women).map(p=>p.n.trim()).filter(Boolean);}
+function renderGt(){
+  $('gt').innerHTML='<div class="hero"><p class="kick">Giải cầu lông TED – Hưng Ngọc mở rộng</p><h2>POWER CUP 2027</h2><p>Sân chơi giao lưu cầu lông dành cho nhân viên, người thân, đối tác và các bạn CLB cầu lông Xóm Mới. Đánh vui, đánh hết mình, cùng ra sân!</p></div>'+
+  '<div class="facts">'+[['Thời gian','Chủ nhật 10/01/2027, 16h00–18h00'],['Địa điểm','Sân Lương Minh Nguyệt, thuê 3 sân'],['Nội dung','Đôi nam · Đôi nữ · Đôi nam nữ'],['Đăng ký','Đến hết ngày 27/12/2026, qua bình chọn nhóm Zalo'],['Quyền lợi','Tặng áo thi đấu cho mọi VĐV'],['Giải thưởng','Bí mật đến tiệc trao giải']].map(([k,v])=>'<div class="fact"><span>'+k+'</span><b>'+v+'</b></div>').join('')+'</div>'+
+  '<div class="grid"><div class="card"><h3>Thể thức</h3><ul class="ul"><li>Mỗi nội dung có trưởng nhóm cố định. Các bạn còn lại bốc thăm ngẫu nhiên để ghép cặp với trưởng nhóm.</li><li>Từ 5 cặp trở lên chia 2 bảng đánh vòng tròn, nhất và nhì mỗi bảng vào bán kết, rồi chung kết. Từ 4 cặp trở xuống đánh vòng tròn rồi chung kết.</li><li>Đôi nam nữ: các bạn nam bị loại ở vòng bảng đôi nam được bốc thăm ghép với các bạn nữ.</li><li>Mỗi trận 1 set 21 điểm. Lịch và tỷ số cập nhật trực tiếp trên trang này.</li></ul></div>'+
+  '<div class="card"><h3>Sau chung kết</h3><ul class="ul"><li>Tiệc trao giải cho các cặp vô địch và á quân.</li><li>Karaoke giao lưu cùng toàn đội.</li></ul><h3 style="margin-top:16px">Nhà tài trợ</h3><ul class="ul"><li>Công ty TNHH Kỹ thuật Điện Hưng Ngọc</li><li>Công ty TNHH Kỹ thuật TED</li></ul><h3 style="margin-top:16px">Liên hệ</h3><p class="hint" style="margin:0">Hotline/Zalo 0344 120 655 · Nhóm Zalo của giải</p></div></div>'+
+  '<p class="note">Không nhận VĐV chuyên nghiệp. Ban tổ chức có quyền điều chỉnh lịch và thể thức cho phù hợp thực tế.</p>';
+}
+function voteCount(id){return VOTES.filter(v=>v.picks.includes(id));}
+function renderAo(){
+  const names=allNames(),me=localStorage.getItem('pc27me')||'';
+  const mine=VOTES.find(v=>v.name===me);
+  if(myPicks==null)myPicks=mine?mine.picks.slice():[];
+  const max=Math.max(0,...AO.map(a=>voteCount(a.id).length));
+  let h='<h2>Chọn áo thi đấu</h2><p class="hint">Chọn tên của bạn, tích vào mẫu áo bạn thích (tích nhiều mẫu cũng được), chọn size rồi bấm Gửi. Mẫu nhiều tích nhất sẽ được đặt may. Gửi lại sẽ thay lựa chọn cũ.</p>'+
+   '<div class="vbar"><label>Tên <select id="vname"><option value="">Chọn tên của bạn</option>'+names.map(n=>'<option'+(n===me?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>'+
+   '<label>Size <select id="vsize"><option value="">Chọn size</option>'+SIZES.map(z=>'<option'+(mine&&mine.size===z?' selected':'')+'>'+z+'</option>').join('')+'</select></label>'+
+   '<button class="b l" id="vsend">Gửi bình chọn</button><span class="hint" id="vmsg" style="margin:0"></span></div>'+
+   '<div class="aos">'+AO.map(a=>{const vs=voteCount(a.id),n=vs.length,top=n>0&&n===max;
+     return '<label class="ao'+(myPicks.includes(a.id)?' on':'')+(top?' top':'')+'">'+(top?'<span class="crown">Đang dẫn đầu</span>':'')+jersey(a)+
+     '<span class="aoname">'+esc(a.name)+'</span><span class="aov"><input type="checkbox" data-ao="'+a.id+'"'+(myPicks.includes(a.id)?' checked':'')+'> Chọn mẫu này</span>'+
+     '<span class="meter"><i style="width:'+(max?n/max*100:0)+'%"></i></span><span class="aoc">'+n+' phiếu</span>'+
+     (n?'<span class="aowho">'+vs.map(v=>esc(v.name)).join(', ')+'</span>':'')+'</label>';}).join('')+'</div>';
+  const sz={};VOTES.forEach(v=>{if(v.size)sz[v.size]=(sz[v.size]||0)+1;});
+  h+='<div class="card" style="margin-top:16px"><h3>Tổng hợp</h3><p class="hint" style="margin:0">'+VOTES.length+' người đã bình chọn. Size: '+(Object.keys(sz).length?SIZES.filter(z=>sz[z]).map(z=>z+' × '+sz[z]).join(' · '):'chưa có')+'</p>'+
+     (admin?'<p class="hint" style="margin:8px 0 0">Chi tiết từng người nằm ở tab "Bình chọn áo" trong Google Sheet.</p>':'')+'</div>'+
+     '<p class="note">Hình áo là bản phác hoạ minh hoạ phối màu, áo thật theo mẫu của nhà may.</p>';
+  $('ao').innerHTML=h;
+}
+document.addEventListener('change',ev=>{const t=ev.target;
+  if(t.dataset&&t.dataset.ao){myPicks=myPicks.filter(x=>x!==t.dataset.ao);if(t.checked)myPicks.push(t.dataset.ao);t.closest('.ao').classList.toggle('on',t.checked);}
+  if(t.id==='vname'){localStorage.setItem('pc27me',t.value);const m=VOTES.find(v=>v.name===t.value);myPicks=m?m.picks.slice():[];renderAo();}
+});
+document.addEventListener('click',async ev=>{const t=ev.target.closest('#vsend');if(!t)return;
+  const name=$('vname').value,size=$('vsize').value;
+  if(!name){$('vmsg').textContent='Chọn tên của bạn trước nhé.';return;}
+  if(!myPicks.length){$('vmsg').textContent='Tích ít nhất một mẫu áo.';return;}
+  if(!API){$('vmsg').textContent='Trang chưa kết nối Google Sheet.';return;}
+  t.disabled=true;$('vmsg').textContent='Đang gửi…';
+  try{const d=await api({action:'vote',name,picks:myPicks,size});
+    if(d.ok&&d.votes){VOTES=d.votes;renderAo();$('vmsg').textContent='Đã ghi nhận, cảm ơn bạn!';}
+    else $('vmsg').textContent='Chưa gửi được. BTC cần cập nhật Apps Script.';}
+  catch(e){$('vmsg').textContent='Chưa gửi được, kiểm tra mạng rồi thử lại.';}
+  t.disabled=false;
+});
+
 $('undo').addEventListener('click',()=>{S=JSON.parse(JSON.stringify(S0));dirty=false;$('savebar').classList.remove('on');render();load(true);});
 
 /* ---------- Google Sheet (Apps Script) ---------- */
@@ -483,6 +586,7 @@ async function load(quiet){
   try{
     const d=await api();
     if(!d.ok)throw 0;
+    if(d.votes&&JSON.stringify(d.votes)!==JSON.stringify(VOTES)){VOTES=d.votes;if(quiet)renderAo();}
     const st=d.state&&d.state.men?d.state:JSON.parse(JSON.stringify(DEF));
     if(!quiet||st.ver!==S0.ver){S0=st;S=JSON.parse(JSON.stringify(st));render();}
     banner('');
