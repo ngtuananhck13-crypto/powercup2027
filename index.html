@@ -213,6 +213,12 @@ nav button.adm.on{background:var(--lime);color:var(--navy);border-color:var(--li
 .aov{display:flex;gap:8px;align-items:center;font-weight:600}.aov input{width:20px;height:20px;accent-color:#3d6a00}
 .meter{height:8px;background:var(--bg);border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;background:linear-gradient(90deg,#c6f432,#3d6a00)}
 .aoc{font-size:14px;font-weight:700}.aowho{font-size:13px;color:var(--mut)}
+.aoimg{display:block;aspect-ratio:1;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.aoimg img{width:100%;height:100%;object-fit:contain;display:block}
+.aoimg.sk{display:grid;place-items:center;padding:8px;background:var(--bg)}.aoimg.sk em{font-size:12px;color:var(--mut);text-align:center}
+.aoshop{font-size:13px;font-weight:700;color:var(--acc)}
+.aolink{font-size:14px;font-weight:700;color:var(--ink);text-decoration:underline;justify-self:start;min-height:32px;display:inline-flex;align-items:center}
+.aov{margin-top:4px}
 </style>
 </head>
 <body>
@@ -497,12 +503,14 @@ document.addEventListener('click',ev=>{
 /* ---------- Giới thiệu & chọn áo ---------- */
 let VOTES=[],myPicks=null;
 const AO=[
- {id:'navy-lime',name:'Navy Lime',base:'#0b1f3a',acc:'#c6f432',trim:'#c6f432',pat:'slash',ink:'#fff'},
- {id:'crimson',name:'Crimson Đen',base:'#c8102e',acc:'#151515',trim:'#151515',pat:'sleeve',ink:'#fff'},
- {id:'ice-chevron',name:'Trắng Chevron',base:'#f6f8fc',acc:'#1565ff',trim:'#0b1f3a',pat:'chevron',ink:'#0b1f3a'},
- {id:'black-gold',name:'Đen Vàng',base:'#141414',acc:'#e2b24a',trim:'#e2b24a',pat:'pin',ink:'#e2b24a'},
- {id:'ocean',name:'Sóng Biển',base:'#0067c8',acc:'#19e0c6',trim:'#ffffff',pat:'wave',ink:'#fff'},
- {id:'sunset',name:'Hoàng Hôn',base:'#ff8a00',acc:'#e8204f',trim:'#ffffff',pat:'fade',ink:'#fff'}
+ {id:'vinici-geo-do',name:'Geo · Đỏ đen',shop:'Vinici Sport',price:'~129.000đ/áo',img:'https://cdn.vinicisport.com/wp-content/uploads/2026/06/VNC-BG-CL-GEO-DO-800x800.jpg',url:'https://vinicisport.com/ao-cau-long-thiet-ke-vinici-geo-form-co-v/',note:'Cổ V, phối mảng vai, có thêm 3 màu khác',base:'#c8102e',acc:'#151515',trim:'#151515',pat:'sleeve',ink:'#fff'},
+ {id:'vinici-acuarela',name:'Acuarela · Tím than',shop:'Vinici Sport',price:'~129.000đ/áo',img:'https://cdn.vinicisport.com/wp-content/uploads/2026/06/VNC-BG-CL-ACUARELA-TIM-THAN.jpg',url:'https://vinicisport.com/ao-cau-long-thiet-ke-vinici-acuarela/',note:'Loang màu nước, tay trắng, có 6 màu',base:'#2b1d5c',acc:'#7a6cff',trim:'#fff',pat:'fade',ink:'#fff'},
+ {id:'ares-lumina',name:'Lumina · Đen hồng xanh',shop:'Ares Sport',price:'170.000–265.000đ/áo',img:'https://aressport.vn/wp-content/uploads/2024/05/ao-cau-long-thiet-ke-theo-yeu-cau-ares-3-900x900.jpg',url:'https://aressport.vn/ao-cau-long-thiet-ke-ares-lumina/',note:'Nền đen, ô pixel chuyển hồng neon sang cyan',base:'#111',acc:'#ff3fa4',trim:'#19e0e0',pat:'pin',ink:'#fff'},
+ {id:'dny-mui-ten',name:'Mũi tên · Đỏ đen',shop:'DNY Sport',price:'Báo giá theo số lượng',img:'https://dny.com.vn/upload/images/dong-phuc-ao-cau-long-thiet-ke-theo-yeu-cau-dny-cl2505060068-1.jpg',url:'https://dny.com.vn/mau-ao-cau-long-thiet-ke-theo-yeu-cau-dny-cl2505060068.html',note:'Cổ tim, hoạ tiết mũi tên đi lên',base:'#c8102e',acc:'#151515',trim:'#fff',pat:'chevron',ink:'#fff'},
+ {id:'dny-tia-set',name:'Ngọn Lửa · Đỏ tia sét vàng',shop:'DNY Sport',price:'Báo giá theo số lượng',img:'https://dny.com.vn/upload/images/dat-may-ao-cau-long-thiet-ke-dep-the-hien-ca-tinh-rieng-dny-cl2412140027-1.jpg',url:'https://dny.com.vn/mau-ao-cau-long-thiet-ke-theo-yeu-cau-dny-cl2412140027.html',note:'Cổ tròn viền vàng, sọc tia sét ánh đồng',base:'#c8102e',acc:'#e2b24a',trim:'#e2b24a',pat:'slash',ink:'#fff'},
+ {id:'dny-xanh-ngoc',name:'Gradient · Xanh ngọc',shop:'DNY Sport',price:'Báo giá theo số lượng',img:'https://dny.com.vn/upload/images/ao-cau-long-xanh-gradient-dny-cl2603270094-1.jpg',url:'https://dny.com.vn/mau-ao-cau-long-thiet-ke-theo-yeu-cau-dny-cl2603270094.html',note:'Cổ tròn, chuyển màu nhẹ, hoạ tiết chấm',base:'#e8fbff',acc:'#19c6c6',trim:'#0b6b6b',pat:'wave',ink:'#0b3b3b'},
+ {id:'warra-wind',name:'Wind · Trắng đen đỏ',shop:'Áo Cầu Lông Thiết Kế (Warra)',price:'~115.000đ/áo',img:'https://aocaulongthietke.vn/wp-content/uploads/acl-performance/79edd8cf65902555fadd-800.webp',url:'https://aocaulongthietke.vn/w-cl-21-ao-cau-long-nguoi-lon-wind-trang-den-do-ombre-nang-dong/',note:'Nền trắng, loang đen đỏ',base:'#f6f8fc',acc:'#c8102e',trim:'#151515',pat:'fade',ink:'#151515'},
+ {id:'warra-velin',name:'Velin · Xanh bích',shop:'Áo Cầu Lông Thiết Kế (Warra)',price:'~115.000đ/áo',img:'https://aocaulongthietke.vn/wp-content/uploads/acl-performance/d9002a431e0cdbc1cdc8-800.webp',url:'https://aocaulongthietke.vn/bo-do-cau-long-warra-velin-w-cl-03-mau-xanh-bich-phoi-trang/',note:'Xanh bích phối viền trắng',base:'#00577a',acc:'#ffffff',trim:'#fff',pat:'sleeve',ink:'#fff'}
 ];
 const SIZES=['S','M','L','XL','2XL','3XL'];
 function jersey(a){
@@ -534,6 +542,7 @@ function renderGt(){
   '<div class="card"><h3>Sau chung kết</h3><ul class="ul"><li>Tiệc trao giải cho các cặp vô địch và á quân.</li><li>Karaoke giao lưu cùng toàn đội.</li></ul><h3 style="margin-top:16px">Nhà tài trợ</h3><ul class="ul"><li>Công ty TNHH Kỹ thuật Điện Hưng Ngọc</li><li>Công ty TNHH Kỹ thuật TED</li></ul><h3 style="margin-top:16px">Liên hệ</h3><p class="hint" style="margin:0">Hotline/Zalo 0344 120 655 · Nhóm Zalo của giải</p></div></div>'+
   '<p class="note">Không nhận VĐV chuyên nghiệp. Ban tổ chức có quyền điều chỉnh lịch và thể thức cho phù hợp thực tế.</p>';
 }
+document.addEventListener('error',ev=>{const t=ev.target;if(t.tagName==='IMG'&&t.dataset.fb){const a=AO.find(x=>x.id===t.dataset.fb);if(a)t.parentNode.outerHTML='<span class="aoimg sk">'+jersey(a)+'<em>Không tải được ảnh, bấm link bên dưới để xem</em></span>';}},true);
 function voteCount(id){return VOTES.filter(v=>v.picks.includes(id));}
 function renderAo(){
   const names=allNames(),me=localStorage.getItem('pc27me')||'';
@@ -545,14 +554,14 @@ function renderAo(){
    '<label>Size <select id="vsize"><option value="">Chọn size</option>'+SIZES.map(z=>'<option'+(mine&&mine.size===z?' selected':'')+'>'+z+'</option>').join('')+'</select></label>'+
    '<button class="b l" id="vsend">Gửi bình chọn</button><span class="hint" id="vmsg" style="margin:0"></span></div>'+
    '<div class="aos">'+AO.map(a=>{const vs=voteCount(a.id),n=vs.length,top=n>0&&n===max;
-     return '<label class="ao'+(myPicks.includes(a.id)?' on':'')+(top?' top':'')+'">'+(top?'<span class="crown">Đang dẫn đầu</span>':'')+jersey(a)+
-     '<span class="aoname">'+esc(a.name)+'</span><span class="aov"><input type="checkbox" data-ao="'+a.id+'"'+(myPicks.includes(a.id)?' checked':'')+'> Chọn mẫu này</span>'+
+     return '<label class="ao'+(myPicks.includes(a.id)?' on':'')+(top?' top':'')+'">'+(top?'<span class="crown">Đang dẫn đầu</span>':'')+'<span class="aoimg"><img src="'+a.img+'" alt="Áo '+esc(a.name)+'" loading="lazy" referrerpolicy="no-referrer" data-fb="'+a.id+'"></span>'+
+     '<span class="aoname">'+esc(a.name)+'</span><span class="aoshop">'+esc(a.shop)+' · '+esc(a.price)+'</span><span class="aowho">'+esc(a.note)+'</span><a class="aolink" href="'+a.url+'" target="_blank" rel="noopener">Xem mẫu và báo giá ↗</a><span class="aov"><input type="checkbox" data-ao="'+a.id+'"'+(myPicks.includes(a.id)?' checked':'')+'> Chọn mẫu này</span>'+
      '<span class="meter"><i style="width:'+(max?n/max*100:0)+'%"></i></span><span class="aoc">'+n+' phiếu</span>'+
      (n?'<span class="aowho">'+vs.map(v=>esc(v.name)).join(', ')+'</span>':'')+'</label>';}).join('')+'</div>';
   const sz={};VOTES.forEach(v=>{if(v.size)sz[v.size]=(sz[v.size]||0)+1;});
   h+='<div class="card" style="margin-top:16px"><h3>Tổng hợp</h3><p class="hint" style="margin:0">'+VOTES.length+' người đã bình chọn. Size: '+(Object.keys(sz).length?SIZES.filter(z=>sz[z]).map(z=>z+' × '+sz[z]).join(' · '):'chưa có')+'</p>'+
      (admin?'<p class="hint" style="margin:8px 0 0">Chi tiết từng người nằm ở tab "Bình chọn áo" trong Google Sheet.</p>':'')+'</div>'+
-     '<p class="note">Hình áo là bản phác hoạ minh hoạ phối màu, áo thật theo mẫu của nhà may.</p>';
+     '<p class="note">Ảnh mẫu lấy từ website các xưởng may áo cầu lông, giá tham khảo tháng 12/2026. Mẫu nào thắng, BTC sẽ đặt may và in thêm logo POWER CUP 2027. Bấm "Xem mẫu và báo giá" để xem thêm màu khác.</p>';
   $('ao').innerHTML=h;
 }
 document.addEventListener('change',ev=>{const t=ev.target;
