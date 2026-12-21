@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POWER CUP 2027</title>
+<meta name="description" content="POWER CUP 2027 · Giải cầu lông TED – Hưng Ngọc mở rộng: bốc thăm, lịch thi đấu, bảng xếp hạng.">
+<meta property="og:title" content="POWER CUP 2027">
+<meta property="og:description" content="Bốc thăm, lịch thi đấu và bảng xếp hạng giải cầu lông TED – Hưng Ngọc mở rộng.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style id="css">
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f9,#08162a);--card:light-dark(#ffffff,#102640);--ink:light-dark(#0b1f3a,#eef2f8);--mut:light-dark(#4a5a72,#a9b6c9);--line:light-dark(#d8dee8,#24405f);--navy:#0b1f3a;--lime:#c6f432;--acc:light-dark(#3d6a00,#c6f432)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Be Vietnam Pro',system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:28px 16px 0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-end;justify-content:space-between}
+h1{margin:0;font-size:clamp(32px,6vw,52px);line-height:1.05;font-weight:900}
+h1 span{color:var(--lime)}
+.meta{color:#c9d3e3;font-size:15px;margin:6px 0 0}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.08);border-radius:12px;padding:8px 14px;font-size:13px;color:#c9d3e3}
+.stat b{display:block;color:#fff;font-size:20px}
+nav{display:flex;gap:4px;margin-top:22px;overflow-x:auto}
+nav button{background:none;border:0;color:#c9d3e3;font:inherit;font-weight:700;padding:12px 18px;border-radius:12px 12px 0 0;cursor:pointer;min-height:44px;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{padding:24px 0 120px}
+section{display:none}section.on{display:block}
+h2{font-size:24px;margin:28px 0 10px;line-height:1.2}
+h2:first-child{margin-top:0}
+h3{font-size:17px;margin:0 0 8px}
+p.hint{color:var(--mut);margin:0 0 14px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.plist{display:grid;gap:6px}
+.prow{display:flex;gap:8px;align-items:center}
+.prow input[type=text]{flex:1}
+input[type=text],input[type=number]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px;width:100%}
+input[type=number]{width:58px;text-align:center;padding:6px 4px;font-weight:700}
+label.ld{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);white-space:nowrap;cursor:pointer;min-height:40px}
+input[type=checkbox]{width:20px;height:20px;accent-color:#5c8f00}
+button.b{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 18px;min-height:44px;cursor:pointer;background:var(--navy);color:#fff}
+button.b.l{background:var(--lime);color:var(--navy)}
+button.b.g{background:none;color:var(--ink);border:1px solid var(--line)}
+button.b:disabled{opacity:.5;cursor:default}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+:focus-visible{outline:3px solid #35d0ff;outline-offset:2px}
+.pairs{display:grid;gap:6px;margin-top:12px}
+.pair{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;background:var(--bg);font-weight:600}
+.pair i{font-style:normal;font-size:12px;font-weight:800;background:var(--lime);color:var(--navy);border-radius:6px;padding:2px 7px}
+.bench{color:var(--mut);font-size:14px;margin-top:8px}
+.warn{background:light-dark(#fff4d6,#3a2d05);color:light-dark(#6b4b00,#ffd66b);border-radius:12px;padding:10px 14px;font-size:14px;margin:10px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+.sched td{min-width:230px}.sched td:first-child{min-width:70px;font-weight:800}
+.m{display:grid;gap:4px}
+.m .ev{font-size:12px;font-weight:800;color:var(--acc)}
+.m .sd{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.m .sd span{font-weight:600;font-size:14px}
+.m .tbd{color:var(--mut)}
+.m .win{color:var(--acc)}
+.std td:nth-child(n+2),.std th:nth-child(n+2){text-align:center}
+.ko{display:grid;gap:8px;margin-top:12px}
+.savebar{position:fixed;left:0;right:0;bottom:0;background:var(--navy);color:#fff;padding:12px 16px;display:none;justify-content:center;gap:12px;align-items:center;flex-wrap:wrap;z-index:5}
+.savebar.on{display:flex}
+#msg{font-size:14px;color:#c9d3e3}
+.note{font-size:13px;color:var(--mut);margin-top:16px}
+nav button.adm{align-self:center;min-height:36px;background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 14px;font:600 13px 'Be Vietnam Pro',system-ui,sans-serif;cursor:pointer}
+nav button.adm.on{background:var(--lime);color:var(--navy);border-color:var(--lime)}
+.login{display:none;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.login.on{display:flex}
+.login input{width:140px;padding:8px 10px;border-radius:8px;border:0;font:inherit}
+.banner{background:light-dark(#fff6d6,#3a3210);color:var(--ink);border-radius:10px;padding:10px 14px;margin:16px 0 0;font-size:14px}
+.sc{font-weight:800;min-width:28px;text-align:right}
+.upd{font-size:12px;color:#c9d3e3}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>POWER CUP <span>2027</span></h1>
+      <p class="meta">Giải cầu lông TED – Hưng Ngọc mở rộng · Chủ nhật 10/01/2027, 16h00–18h00 · Sân Lương Minh Nguyệt · 3 sân</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="login" id="login"><input type="password" id="pin" placeholder="Mã BTC" autocomplete="current-password" aria-label="Mã BTC"><button class="b l" id="pinok">Vào chế độ BTC</button><span class="upd" id="pinmsg"></span></div>
+  <nav role="tablist">
+    <button role="tab" data-t="boc" aria-selected="true">Bốc thăm</button>
+    <button role="tab" data-t="lich" aria-selected="false">Lịch thi đấu</button>
+    <button role="tab" data-t="bxh" aria-selected="false">Bảng xếp hạng</button>
+    <span style="flex:1"></span><span class="upd" id="upd"></span><button class="adm" id="adm">BTC</button>
+  </nav>
+</div></header>
+<main class="wrap">
+  <div class="banner" id="banner" hidden></div>
+  <section id="boc" class="on"></section>
+  <section id="lich"></section>
+  <section id="bxh"></section>
+</main>
+<div class="savebar" id="savebar"><span id="msg">Có thay đổi chưa lưu</span><button class="b l" id="save">Lưu cho mọi người xem</button><button class="b g" id="undo" style="color:#fff">Huỷ thay đổi</button></div>
+<script src="config.js"></script>
+<script id="app">
+{
+const $=i=>document.getElementById(i);
+const API=(window.POWERCUP_API||'').trim();
+const DEF={"ver":0,"men":["Phạm Minh","Tuấn Anh","Tân","Trần Bảo","Huy","Duy","Đạt","Tuân","Trí","Nam 10","Nam 11","Nam 12"].map(n=>({n,l:false})),"women":["Ngọc Đài","Ngọc Tình","Thanh Nhàn","Nguyên","Phương Linh","Hằng"].map(n=>({n,l:false})),"ev":{},"mixSel":[],"sc":{}};
+let S0=JSON.parse(JSON.stringify(DEF));
+let S=JSON.parse(JSON.stringify(S0)),dirty=false,admin=false,PIN=localStorage.getItem('pc27pin')||'';
+const EV={nam:'Đôi nam',nu:'Đôi nữ',mix:'Đôi nam nữ'};
+const START=16*60,SLOT=15,COURTS=3,MAXSLOT=8;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const pname=(e,i)=>S.ev[e]?.pairs[i]?.join(' / ')??'';
+
+function touch(){dirty=true;$('savebar').classList.add('on');$('msg').textContent='Có thay đổi chưa lưu';}
+
+/* ---------- draw ---------- */
+function drawPairs(e){
+  const L=e==='nam'?S.men:S.women;
+  const lead=L.filter(p=>p.l&&p.n.trim()).map(p=>p.n.trim());
+  const rest=shuffle(L.filter(p=>!p.l&&p.n.trim()).map(p=>p.n.trim()));
+  if(lead.length<2)return 'Cần chọn ít nhất 2 trưởng nhóm.';
+  if(rest.length<lead.length)return 'Số người còn lại ('+rest.length+') ít hơn số trưởng nhóm ('+lead.length+').';
+  setEvent(e,lead.map((l,i)=>[l,rest[i]]),rest.slice(lead.length));
+  return '';
+}
+function drawMix(){
+  const men=shuffle(S.mixSel.filter(n=>S.men.some(p=>p.n.trim()===n)));
+  const wom=shuffle(S.women.map(p=>p.n.trim()).filter(Boolean));
+  const k=Math.min(men.length,wom.length);
+  if(k<2)return 'Cần chọn ít nhất 2 bạn nam để ghép với nữ.';
+  setEvent('mix',wom.slice(0,k).map((w,i)=>[men[i],w]),men.slice(k).concat(wom.slice(k)));
+  return '';
+}
+function setEvent(e,pairs,bench){
+  const idx=shuffle(pairs.map((_,i)=>i));
+  const groups=pairs.length<=4?[idx]:[idx.filter((_,i)=>i%2===0),idx.filter((_,i)=>i%2===1)];
+  S.ev[e]={pairs,bench,groups};
+  for(const k of Object.keys(S.sc))if(k.startsWith(e+'-'))delete S.sc[k];
+  touch();
+}
+
+/* ---------- matches & standings ---------- */
+const done=id=>Array.isArray(S.sc[id])&&S.sc[id][0]!==''&&S.sc[id][1]!==''&&S.sc[id][0]!=null&&S.sc[id][1]!=null&&+S.sc[id][0]!==+S.sc[id][1];
+const winner=m=>done(m.id)?(+S.sc[m.id][0]>+S.sc[m.id][1]?m.a:m.b):null;
+function groupMatches(e){
+  const E=S.ev[e];if(!E)return[];
+  const out=[];
+  E.groups.forEach((g,gi)=>{for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++)out.push({id:e+'-'+gi+'-'+g[i]+'-'+g[j],e,st:E.groups.length>1?'Bảng '+'AB'[gi]:'Vòng tròn',gi,a:g[i],b:g[j]});});
+  return out;
+}
+function standings(e,gi){
+  const E=S.ev[e],g=E.groups[gi];
+  const r=g.map(i=>({i,p:0,w:0,f:0,a:0}));
+  for(const m of groupMatches(e).filter(m=>m.gi===gi)){if(!done(m.id))continue;
+    const [x,y]=S.sc[m.id].map(Number),A=r.find(t=>t.i===m.a),B=r.find(t=>t.i===m.b);
+    A.p++;B.p++;A.f+=x;A.a+=y;B.f+=y;B.a+=x;(x>y?A:B).w++;}
+  return r.sort((u,v)=>v.w-u.w||(v.f-v.a)-(u.f-u.a)||v.f-u.f);
+}
+function groupDone(e,gi){return groupMatches(e).filter(m=>m.gi===gi).every(m=>done(m.id));}
+function koMatches(e){
+  const E=S.ev[e];if(!E)return[];
+  const out=[];
+  if(E.groups.length===1){
+    if(E.pairs.length<3)return out;
+    const ok=groupDone(e,0),s=ok?standings(e,0):null;
+    out.push({id:e+'-F',e,st:'Chung kết',a:ok?s[0].i:null,b:ok?s[1].i:null,la:'Nhất bảng',lb:'Nhì bảng',ko:1});
+  }else{
+    const okA=groupDone(e,0),okB=groupDone(e,1),A=okA?standings(e,0):null,B=okB?standings(e,1):null;
+    const s1={id:e+'-SF1',e,st:'Bán kết 1',a:A?A[0].i:null,b:B?B[1].i:null,la:'Nhất bảng A',lb:'Nhì bảng B',ko:1};
+    const s2={id:e+'-SF2',e,st:'Bán kết 2',a:B?B[0].i:null,b:A?A[1].i:null,la:'Nhất bảng B',lb:'Nhì bảng A',ko:1};
+    const w1=s1.a!=null&&s1.b!=null?winner(s1):null,w2=s2.a!=null&&s2.b!=null?winner(s2):null;
+    out.push(s1,s2,{id:e+'-F',e,st:'Chung kết',a:w1,b:w2,la:'Thắng BK1',lb:'Thắng BK2',ko:2,dep:[s1.id,s2.id]});
+  }
+  return out;
+}
+function allMatches(){
+  const L=[];
+  for(const e of['nam','nu','mix'])L.push(...groupMatches(e));
+  for(const e of['nam','nu','mix'])L.push(...koMatches(e));
+  return L;
+}
+function players(m){
+  const E=S.ev[m.e];
+  return[...(m.a!=null?E.pairs[m.a]:['?'+m.id+'a']),...(m.b!=null?E.pairs[m.b]:['?'+m.id+'b'])];
+}
+function schedule(){
+  const M=allMatches(),slots=[],at={};
+  const lastSlot=(f)=>Math.max(-1,...M.filter(f).map(x=>at[x.id]??-1));
+  for(const m of M){
+    let min=0;
+    if(m.ko===1)min=lastSlot(x=>x.e===m.e&&!x.ko)+1;
+    if(m.ko===2)min=lastSlot(x=>x.e===m.e&&x.ko===1)+1;
+    if(m.e==='mix'&&!m.ko)min=Math.max(min,0);
+    const ps=players(m);
+    for(let s=min;;s++){
+      slots[s]=slots[s]||[];
+      if(slots[s].length>=COURTS)continue;
+      if(slots[s].some(x=>players(x).some(p=>ps.includes(p))))continue;
+      const prevBusy=s>0&&(slots[s-1]||[]).some(x=>players(x).some(p=>ps.includes(p)));
+      const later=slots.slice(s+1).some(row=>row&&row.length<COURTS);
+      if(prevBusy&&later&&slots.length>s+1&&!m.ko){const alt=slots.findIndex((row,k)=>k>s&&row&&row.length<COURTS&&!row.some(x=>players(x).some(p=>ps.includes(p)))&&!(slots[k-1]||[]).some(x=>players(x).some(p=>ps.includes(p))));if(alt>s){slots[alt].push(m);at[m.id]=alt;break;}}
+      slots[s].push(m);at[m.id]=s;break;
+    }
+  }
+  return slots;
+}
+
+/* ---------- render ---------- */
+function renderStats(){
+  const sl=schedule(),M=allMatches(),d=M.filter(m=>done(m.id)).length;
+  const end=START+sl.length*SLOT;
+  $('stats').innerHTML=[['Trận đã xong',d+'/'+M.length],['Số lượt',sl.length],['Dự kiến xong',M.length?hm(end):'—']].map(([k,v])=>'<div class="stat">'+k+'<b>'+esc(v)+'</b></div>').join('');
+}
+function peopleCard(e){
+  const L=e==='nam'?S.men:S.women,key=e==='nam'?'men':'women';
+  const nl=L.filter(p=>p.l).length;
+  return '<div class="card"><h3>'+(e==='nam'?'Nam':'Nữ')+' ('+L.length+' người, '+nl+' trưởng nhóm)</h3><div class="plist">'+
+    L.map((p,i)=>'<div class="prow"><input type="text" id="'+key+'-'+i+'" data-k="'+key+'" data-i="'+i+'" value="'+esc(p.n)+'" aria-label="Tên"><label class="ld"><input type="checkbox" data-lk="'+key+'" data-i="'+i+'"'+(p.l?' checked':'')+'> Trưởng nhóm</label></div>').join('')+
+    '</div><div class="btns"><button class="b g" data-add="'+key+'">Thêm người</button>'+(L.length>2?'<button class="b g" data-del="'+key+'">Bớt người cuối</button>':'')+'</div></div>';
+}
+function pairsCard(e){
+  const E=S.ev[e];
+  let h='<div class="card"><h3>'+EV[e]+'</h3>';
+  if(!admin){}else if(e==='mix'){
+    const inNam=new Set((S.ev.nam?.pairs||[]).flat());
+    const ko=koMatches('nam'),still=new Set();
+    ko.filter(m=>m.ko===1).forEach(m=>{if(m.a!=null)S.ev.nam.pairs[m.a].forEach(n=>still.add(n));if(m.b!=null)S.ev.nam.pairs[m.b].forEach(n=>still.add(n));});
+    h+='<p class="hint">Chọn các bạn nam sẽ ghép ngẫu nhiên với nữ. Nút gợi ý chọn sẵn các bạn nam không vào bán kết hoặc chưa có cặp đôi nam.</p><div class="plist">'+
+      S.men.filter(p=>p.n.trim()).map((p,i)=>'<label class="ld" style="color:var(--ink)"><input type="checkbox" data-mix="'+esc(p.n.trim())+'"'+(S.mixSel.includes(p.n.trim())?' checked':'')+'> '+esc(p.n)+(inNam.has(p.n.trim())&&!still.has(p.n.trim())&&ko.some(m=>m.ko===1&&m.a!=null)?' <span style="color:var(--mut)">(bị loại)</span>':'')+'</label>').join('')+
+      '</div><div class="btns"><button class="b g" id="sug">Gợi ý: chọn nam bị loại</button><button class="b" data-draw="mix">'+(E?'Bốc thăm lại':'Bốc thăm')+' đôi nam nữ</button></div>';
+  }else{
+    h+='<div class="btns"><button class="b" data-draw="'+e+'">'+(E?'Bốc thăm lại':'Bốc thăm')+' '+EV[e].toLowerCase()+'</button></div>';
+  }
+  h+='<div class="warn" id="w-'+e+'" hidden></div>';
+  if(E){
+    E.groups.forEach((g,gi)=>{h+='<div class="pairs"><b style="font-size:14px">'+(E.groups.length>1?'Bảng '+'AB'[gi]:'Vòng tròn')+'</b>'+g.map(i=>'<div class="pair"><i>'+(i+1)+'</i>'+esc(E.pairs[i].join(' / '))+'</div>').join('')+'</div>';});
+    if(E.bench.length)h+='<div class="bench">Chưa có cặp: '+esc(E.bench.join(', '))+'</div>';
+  }
+  return h+'</div>';
+}
+function renderBoc(){
+  if(!admin){$('boc').innerHTML='<h2>Kết quả bốc thăm</h2>'+(Object.keys(S.ev).length?'':'<p class="hint">BTC chưa bốc thăm. Trang tự cập nhật khi có kết quả.</p>')+'<div class="grid">'+['nam','nu','mix'].filter(e=>S.ev[e]).map(pairsCard).join('')+'</div>';return;}
+  $('boc').innerHTML='<h2>Danh sách và trưởng nhóm</h2><p class="hint">Sửa tên, tick trưởng nhóm. Mỗi trưởng nhóm được ghép ngẫu nhiên với một bạn không phải trưởng nhóm. Từ 5 cặp trở lên sẽ tự chia 2 bảng, có bán kết và chung kết; 4 cặp trở xuống đánh vòng tròn rồi chung kết.</p>'+
+    '<div class="grid">'+peopleCard('nam')+peopleCard('nu')+'</div><h2>Kết quả bốc thăm</h2><div class="grid">'+pairsCard('nam')+pairsCard('nu')+pairsCard('mix')+'</div>';
+}
+function side(m,x){
+  const i=x==='a'?m.a:m.b,lab=x==='a'?m.la:m.lb;
+  if(i==null)return '<span class="tbd">'+esc(lab)+'</span>';
+  const w=winner(m);
+  return '<span class="'+(w===i?'win':'')+'">'+esc(pname(m.e,i))+'</span>';
+}
+function matchHTML(m){
+  const sc=S.sc[m.id]||['',''],ready=m.a!=null&&m.b!=null;
+  const inp=k=>!admin?'<span class="sc">'+esc(sc[k])+'</span>':'<input type="number" min="0" max="40" inputmode="numeric" id="s-'+m.id+'-'+k+'" data-s="'+m.id+'" data-k="'+k+'" value="'+esc(sc[k])+'"'+(ready?'':' disabled')+' aria-label="Điểm">';
+  return '<div class="m"><span class="ev">'+EV[m.e]+' · '+esc(m.st)+'</span><div class="sd">'+side(m,'a')+inp(0)+'</div><div class="sd">'+side(m,'b')+inp(1)+'</div></div>';
+}
+function renderLich(){
+  const sl=schedule();
+  if(!sl.length){$('lich').innerHTML='<h2>Lịch thi đấu</h2><p class="hint">Bốc thăm ở tab đầu tiên để có lịch.</p>';return;}
+  let h='<h2>Lịch thi đấu theo lượt</h2><p class="hint">Mỗi lượt khoảng '+SLOT+' phút (1 set 21 điểm). Lịch tự tránh để một người không đánh 2 trận cùng lúc. '+(admin?'Nhập điểm ngay trong ô, rồi bấm Lưu ở dưới.':'Trang tự cập nhật tỷ số mỗi 30 giây.')+'</p>';
+  if(sl.length>MAXSLOT)h+='<div class="warn">Cần '+sl.length+' lượt, dự kiến xong lúc '+hm(START+sl.length*SLOT)+', quá 18h00. Có thể bớt cặp, đánh 15 điểm hoặc thuê thêm giờ.</div>';
+  h+='<div class="scroll"><table class="sched"><thead><tr><th>Giờ</th>'+[1,2,3].map(c=>'<th>Sân '+c+'</th>').join('')+'</tr></thead><tbody>'+
+    sl.map((row,s)=>'<tr><td>'+hm(START+s*SLOT)+'</td>'+[0,1,2].map(c=>'<td>'+(row[c]?matchHTML(row[c]):'')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  $('lich').innerHTML=h;
+}
+function renderBxh(){
+  let h='';
+  for(const e of['nam','nu','mix']){const E=S.ev[e];if(!E)continue;
+    h+='<h2>'+EV[e]+'</h2><div class="grid">';
+    E.groups.forEach((g,gi)=>{
+      h+='<div class="card"><h3>'+(E.groups.length>1?'Bảng '+'AB'[gi]:'Vòng tròn')+'</h3><div class="scroll"><table class="std"><thead><tr><th>Cặp</th><th>Trận</th><th>Thắng</th><th>Hiệu số</th></tr></thead><tbody>'+
+        standings(e,gi).map((r,k)=>'<tr><td>'+(k+1)+'. '+esc(pname(e,r.i))+'</td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+(r.f-r.a>0?'+':'')+(r.f-r.a)+'</td></tr>').join('')+'</tbody></table></div></div>';
+    });
+    const ko=koMatches(e);
+    if(ko.length)h+='<div class="card"><h3>Vòng loại trực tiếp</h3><div class="ko">'+ko.map(m=>{const w=winner(m);return '<div class="m"><span class="ev">'+esc(m.st)+(done(m.id)?' · '+esc(S.sc[m.id].join(' – ')):'')+'</span><div class="sd">'+side(m,'a')+'</div><div class="sd">'+side(m,'b')+'</div>'+(m.st==='Chung kết'&&w!=null?'<b class="win">Vô địch: '+esc(pname(e,w))+'</b>':'')+'</div>';}).join('')+'</div></div>';
+    h+='</div>';
+  }
+  $('bxh').innerHTML=h||'<h2>Bảng xếp hạng</h2><p class="hint">Chưa bốc thăm.</p>';
+}
+function render(){renderStats();renderBoc();renderLich();renderBxh();}
+
+/* ---------- events ---------- */
+document.querySelector('nav').addEventListener('click',ev=>{const b=ev.target.closest('button[data-t]');if(!b)return;show(b.dataset.t);location.hash=b.dataset.t;});
+function show(t){if(!['boc','lich','bxh'].includes(t))t='boc';document.querySelectorAll('nav button[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===t));}
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+document.addEventListener('change',ev=>{
+  const t=ev.target;
+  if(t.dataset.k&&t.dataset.i!=null&&t.type==='text'){S[t.dataset.k][+t.dataset.i].n=t.value;touch();renderStats();return;}
+  if(t.dataset.lk){S[t.dataset.lk][+t.dataset.i].l=t.checked;touch();renderBoc();return;}
+  if(t.dataset.mix!=null){const n=t.dataset.mix;S.mixSel=S.mixSel.filter(x=>x!==n);if(t.checked)S.mixSel.push(n);touch();return;}
+  if(t.dataset.s){const id=t.dataset.s;S.sc[id]=S.sc[id]||['',''];S.sc[id][+t.dataset.k]=t.value===''?'':Math.max(0,Math.min(40,+t.value));touch();const keep=t.id;render();const el=$(keep);if(el){el.focus();}return;}
+});
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('button');if(!t)return;
+  if(t.dataset.draw){const e=t.dataset.draw;const err=e==='mix'?drawMix():drawPairs(e);render();if(err){const w=$('w-'+e);w.textContent=err;w.hidden=false;}return;}
+  if(t.dataset.add){const L=S[t.dataset.add];L.push({n:(t.dataset.add==='men'?'Nam ':'Nữ ')+(L.length+1),l:false});touch();renderBoc();return;}
+  if(t.dataset.del){S[t.dataset.del].pop();touch();renderBoc();return;}
+  if(t.id==='sug'){
+    const ko=koMatches('nam').filter(m=>m.ko===1),still=new Set();
+    ko.forEach(m=>{[m.a,m.b].forEach(i=>{if(i!=null)S.ev.nam.pairs[i].forEach(n=>still.add(n));});});
+    const ready=ko.length&&ko.every(m=>m.a!=null&&m.b!=null);
+    S.mixSel=S.men.map(p=>p.n.trim()).filter(n=>n&&(!ready?!(S.ev.nam?.pairs||[]).flat().includes(n):!still.has(n)));
+    touch();renderBoc();return;}
+});
+$('undo').addEventListener('click',()=>{S=JSON.parse(JSON.stringify(S0));dirty=false;$('savebar').classList.remove('on');render();load(true);});
+
+/* ---------- Google Sheet (Apps Script) ---------- */
+function banner(t){const b=$('banner');b.textContent=t||'';b.hidden=!t;}
+async function api(body){
+  const r=await fetch(API,body?{method:'POST',body:JSON.stringify(body)}:{cache:'no-store'});
+  return r.json();
+}
+async function load(quiet){
+  if(!API){banner('Trang chưa kết nối Google Sheet, đang hiện dữ liệu mẫu.');render();return;}
+  if(dirty)return;
+  try{
+    const d=await api();
+    if(!d.ok)throw 0;
+    const st=d.state&&d.state.men?d.state:JSON.parse(JSON.stringify(DEF));
+    if(!quiet||st.ver!==S0.ver){S0=st;S=JSON.parse(JSON.stringify(st));render();}
+    banner('');
+    $('upd').textContent='Cập nhật '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){if(!quiet)banner('Không tải được dữ liệu từ Google Sheet. Kiểm tra mạng rồi tải lại trang.');if(!quiet)render();}
+}
+function pairRows(){
+  const rows=[['Nội dung','Bảng','Cặp','VĐV 1','VĐV 2']];
+  for(const e of['nam','nu','mix']){const E=S.ev[e];if(!E)continue;
+    E.groups.forEach((g,gi)=>g.forEach(i=>rows.push([EV[e],E.groups.length>1?'Bảng '+'AB'[gi]:'Vòng tròn',String(i+1),E.pairs[i][0],E.pairs[i][1]])));
+    if(E.bench.length)rows.push([EV[e],'Chưa có cặp','',E.bench.join(', '),'']);}
+  return rows;
+}
+function schedRows(){
+  const rows=[['Giờ','Sân','Nội dung','Vòng','Cặp 1','Cặp 2','Tỷ số']];
+  schedule().forEach((row,s)=>row.forEach((m,c)=>{const sc=done(m.id)?S.sc[m.id].join(' - '):'';
+    rows.push([hm(START+s*SLOT),'Sân '+(c+1),EV[m.e],m.st,m.a!=null?pname(m.e,m.a):m.la,m.b!=null?pname(m.e,m.b):m.lb,sc]);}));
+  return rows;
+}
+$('save').addEventListener('click',async()=>{
+  const btn=$('save');btn.disabled=true;$('msg').textContent='Đang lưu…';
+  try{
+    const d=await api({pin:PIN,base:S0.ver|0,state:S,pairs:pairRows(),sched:schedRows()});
+    if(d.ok){S.ver=d.ver;S0=JSON.parse(JSON.stringify(S));dirty=false;$('savebar').classList.remove('on');$('msg').textContent='Đã lưu';render();}
+    else if(d.err==='conflict'){$('msg').textContent='Có người vừa lưu trước. Bấm Huỷ thay đổi để tải bản mới.';}
+    else if(d.err==='pin'){$('msg').textContent='Sai mã BTC.';setAdmin(false);}
+    else $('msg').textContent='Chưa lưu được, thử lại.';
+  }catch(e){$('msg').textContent='Chưa lưu được, kiểm tra mạng rồi thử lại.';}
+  btn.disabled=false;
+});
+function setAdmin(on){
+  admin=on;$('adm').classList.toggle('on',on);$('adm').textContent=on?'BTC: đang sửa':'BTC';
+  $('login').classList.remove('on');
+  if(!on){PIN='';localStorage.removeItem('pc27pin');}
+  render();
+}
+async function tryPin(p){
+  if(!API){$('pinmsg').textContent='Trang chưa kết nối Google Sheet.';return false;}
+  $('pinmsg').textContent='Đang kiểm tra…';
+  try{const d=await api({pin:p,check:true});
+    if(d.ok){PIN=p;localStorage.setItem('pc27pin',p);$('pinmsg').textContent='';setAdmin(true);return true;}
+    $('pinmsg').textContent='Sai mã BTC.';}catch(e){$('pinmsg').textContent='Không kiểm tra được, thử lại.';}
+  return false;
+}
+$('adm').addEventListener('click',()=>{if(admin){if(dirty&&!confirm('Bỏ các thay đổi chưa lưu?'))return;dirty=false;$('savebar').classList.remove('on');S=JSON.parse(JSON.stringify(S0));setAdmin(false);return;}$('login').classList.toggle('on');$('pin').focus();});
+$('pinok').addEventListener('click',()=>tryPin($('pin').value.trim()));
+$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')tryPin($('pin').value.trim());});
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();}});
+render();show(location.hash.slice(1));
+load().then(()=>{if(PIN)tryPin(PIN);});
+setInterval(()=>{if(!admin&&!document.hidden)load(true);},30000);
+}
+</script>
+</body>
+</html>
