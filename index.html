@@ -230,6 +230,16 @@ nav button.adm.on{background:var(--lime);color:var(--navy);border-color:var(--li
 .pzg{font-size:14px;color:var(--mut)}.pzb input{font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:40px;width:100%}
 .pzsc{border-color:#e2b24a}
 .pzb select{font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:40px;width:100%}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.gal figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid}
+.galimg{padding:0;border:0;background:#0b1f3a;cursor:zoom-in;display:block;aspect-ratio:4/3}.galimg img{width:100%;height:100%;object-fit:cover;display:block}
+.gal figcaption{padding:8px 12px;font-size:14px;font-weight:600}.gdel{margin:0 12px 10px;justify-self:start}
+.galadd{display:flex;flex-wrap:wrap;gap:8px}.galadd input{flex:1 1 220px;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.galempty{display:flex;gap:16px;align-items:center}.galempty span{font-size:44px}.galempty p{margin:0}
+#lb{position:fixed;inset:0;z-index:100;background:rgba(5,10,20,.92);display:grid;place-items:center;padding:24px;gap:8px;grid-template-rows:1fr auto}
+#lb img{max-width:100%;max-height:82vh;object-fit:contain;border-radius:8px}#lb p{color:#fff;margin:0;font-weight:600;text-align:center}
+#lb button{position:absolute;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;width:48px;height:48px;font-size:26px;cursor:pointer}
+.lbx{top:16px;right:16px}.lbp{left:12px;top:50%}.lbq{right:12px;top:50%}
 </style>
 </head>
 <body>
@@ -248,6 +258,7 @@ nav button.adm.on{background:var(--lime);color:var(--navy);border-color:var(--li
     <button role="tab" data-t="lich" aria-selected="false">Lịch thi đấu</button>
     <button role="tab" data-t="bxh" aria-selected="false">Bảng xếp hạng</button>
     <button role="tab" data-t="giai" aria-selected="false">Giải thưởng</button>
+    <button role="tab" data-t="anh" aria-selected="false">Hình ảnh</button>
     <button role="tab" data-t="ao" aria-selected="false">Chọn áo</button>
     <span style="flex:1"></span><span class="upd" id="upd"></span><button class="adm" id="adm">BTC</button>
   </nav>
@@ -259,12 +270,14 @@ nav button.adm.on{background:var(--lime);color:var(--navy);border-color:var(--li
   <section id="lich"></section>
   <section id="bxh"></section>
   <section id="giai"></section>
+  <section id="anh"></section>
   <section id="ao"></section>
   <p class="note" style="text-align:center">Biểu tượng thú: game-icons.net (CC BY 3.0)</p>
 </main>
 <div class="savebar" id="savebar"><span id="msg">Có thay đổi chưa lưu</span><button class="b l" id="save">Lưu cho mọi người xem</button><button class="b g" id="undo" style="color:#fff">Huỷ thay đổi</button></div>
 <script src="config.js?v=3"></script>
 <script src="avatars.js?v=1"></script>
+<script src="photos.js?v=1"></script>
 <script id="app">
 {
 const $=i=>document.getElementById(i);
@@ -578,11 +591,34 @@ function renderGiai(){
   '</div></div><p class="note">Sau lễ trao giải là karaoke giao lưu cùng toàn đội.</p>';
   $('giai').innerHTML=h;
 }
-function render(){renderStats();renderGt();renderBoc();renderLich();renderBxh();renderGiai();renderAo();}
+/* ---------- Hình ảnh ---------- */
+function imgUrl(u){u=String(u||'').trim();if(!/^https:\/\//i.test(u))return '';
+  const m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/);if(m)return 'https://lh3.googleusercontent.com/d/'+m[1]+'=w1600';
+  return u;}
+function photos(){return (window.POWERCUP_PHOTOS||[]).map(p=>({u:p.src,c:p.cap||'',fixed:true})).concat((S.gal||[]).map((p,i)=>({u:imgUrl(p.u),c:p.c||'',i})).filter(p=>p.u));}
+function renderAnh(){
+  const P=photos(),al=imgUrl(S.album)?S.album.trim():'';
+  let h='<h2>Hình ảnh mùa giải</h2><p class="hint">Khoảnh khắc POWER CUP 2027. Bấm vào ảnh để xem lớn.</p>';
+  if(al)h+='<p><a class="b l" href="'+esc(al)+'" target="_blank" rel="noopener">Mở album ảnh chung ↗</a></p>';
+  if(admin){
+    h+='<div class="card" style="margin-bottom:16px"><h3>Thêm ảnh</h3><p class="hint" style="margin:0 0 8px">Dán link ảnh (link Google Drive đã chia sẻ "Bất kỳ ai có đường liên kết" cũng được), ghi chú thích rồi bấm Thêm. Xong bấm Lưu ở dưới.</p>'+
+      '<div class="galadd"><input type="url" id="gu" placeholder="https://drive.google.com/file/d/…" aria-label="Link ảnh"><input type="text" id="gc" placeholder="Chú thích (không bắt buộc)" aria-label="Chú thích"><button class="b" data-gadd="1">Thêm ảnh</button></div><span class="hint" id="gmsg" style="margin:0"></span>'+
+      '<div class="galadd" style="margin-top:10px"><input type="url" id="galb" value="'+esc(S.album||'')+'" placeholder="Link album chung (Google Photos / Drive), không bắt buộc" aria-label="Link album"><button class="b g" data-galb="1">Lưu link album</button></div></div>';
+  }
+  if(!P.length)h+='<div class="card galempty"><span aria-hidden="true">📸</span><p><b>Chưa có ảnh nào.</b><br>Ảnh sẽ được BTC cập nhật trong và sau ngày thi đấu 10/01/2027.</p></div>';
+  else h+='<div class="gal">'+P.map((p,k)=>'<figure><button class="galimg" data-gview="'+k+'" aria-label="Xem ảnh lớn"><img src="'+esc(p.u)+'" alt="'+esc(p.c||'Ảnh mùa giải')+'" loading="lazy" referrerpolicy="no-referrer"></button>'+(p.c?'<figcaption>'+esc(p.c)+'</figcaption>':'')+(admin&&!p.fixed?'<button class="b g gdel" data-gdel="'+p.i+'">Xoá</button>':'')+'</figure>').join('')+'</div>';
+  $('anh').innerHTML=h;
+}
+function lightbox(k){const P=photos();if(!P[k])return;let lb=$('lb');if(!lb){lb=document.createElement('div');lb.id='lb';lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');document.body.appendChild(lb);
+    lb.addEventListener('click',e=>{if(e.target.dataset.lbn!=null){lightbox(+e.target.dataset.lbn);return;}if(e.target===lb||e.target.dataset.lbx!=null)lb.remove();});}
+  lb.innerHTML='<img src="'+esc(P[k].u)+'" alt="'+esc(P[k].c||'Ảnh mùa giải')+'" referrerpolicy="no-referrer">'+(P[k].c?'<p>'+esc(P[k].c)+'</p>':'')+
+    '<button class="lbx" data-lbx="1" aria-label="Đóng">✕</button>'+(P.length>1?'<button class="lbp" data-lbn="'+((k-1+P.length)%P.length)+'" aria-label="Ảnh trước">‹</button><button class="lbq" data-lbn="'+((k+1)%P.length)+'" aria-label="Ảnh sau">›</button>':'');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('lb'))$('lb').remove();});
+function render(){renderStats();renderGt();renderBoc();renderLich();renderBxh();renderGiai();renderAnh();renderAo();}
 
 /* ---------- events ---------- */
 document.querySelector('nav').addEventListener('click',ev=>{const b=ev.target.closest('button[data-t]');if(!b)return;show(b.dataset.t);location.hash=b.dataset.t;});
-function show(t){if(!['gt','boc','lich','bxh','giai','ao'].includes(t))t='gt';document.querySelectorAll('nav button[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===t));}
+function show(t){if(!['gt','boc','lich','bxh','giai','anh','ao'].includes(t))t='gt';document.querySelectorAll('nav button[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===t));}
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 document.addEventListener('change',ev=>{
   const t=ev.target;
@@ -597,6 +633,10 @@ document.addEventListener('change',ev=>{
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('button');if(!t)return;
   if(t.dataset.draw){const e=t.dataset.draw;const err=e==='mix'?drawMix():drawPairs(e);if(!err)justDrawn=e;render();justDrawn=null;if(err){const w=$('w-'+e);w.textContent=err;w.hidden=false;}return;}
+  if(t.dataset.gview!=null){lightbox(+t.dataset.gview);return;}
+  if(t.dataset.gadd){const u=$('gu').value.trim(),c=$('gc').value.trim();if(!imgUrl(u)){$('gmsg').textContent='Link ảnh phải bắt đầu bằng https://';return;}S.gal=S.gal||[];S.gal.push({u,c});touch();renderAnh();$('gmsg').textContent='Đã thêm, nhớ bấm Lưu.';return;}
+  if(t.dataset.gdel!=null){S.gal.splice(+t.dataset.gdel,1);touch();renderAnh();return;}
+  if(t.dataset.galb){S.album=$('galb').value.trim();touch();renderAnh();return;}
   if(t.dataset.add){const L=S[t.dataset.add];L.push({n:(t.dataset.add==='men'?'Nam ':'Nữ ')+(L.length+1),l:false});touch();renderBoc();return;}
   if(t.dataset.del){S[t.dataset.del].pop();touch();renderBoc();return;}
   if(t.id==='sug'){
