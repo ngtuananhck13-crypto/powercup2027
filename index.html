@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>POWER CUP 2027</title>
-<meta name="description" content="POWER CUP 2027 · Giải cầu lông TED – Hưng Ngọc mở rộng: bốc thăm, lịch thi đấu, bảng xếp hạng.">
+<meta name="description" content="POWER CUP 2027 · Giải cầu lông CLB Xóm Mới: bốc thăm, lịch thi đấu, bảng xếp hạng.">
 <meta property="og:title" content="POWER CUP 2027">
-<meta property="og:description" content="Bốc thăm, lịch thi đấu và bảng xếp hạng giải cầu lông TED – Hưng Ngọc mở rộng.">
+<meta property="og:description" content="Bốc thăm, lịch thi đấu và bảng xếp hạng giải cầu lông CLB Xóm Mới.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style id="css">
@@ -228,7 +228,7 @@ nav button.adm.on{background:var(--lime);color:var(--navy);border-color:var(--li
   <div class="top">
     <div>
       <h1>POWER CUP <span>2027</span></h1>
-      <p class="meta">Giải cầu lông TED – Hưng Ngọc mở rộng · Chủ nhật 10/01/2027, 16h00–18h00 · Sân Lương Minh Nguyệt · 3 sân</p>
+      <p class="meta">Giải cầu lông CLB Xóm Mới · Chủ nhật 10/01/2027, 16h00–18h00 · Sân The B · 3 sân</p>
     </div>
     <div class="stats" id="stats"></div>
   </div>
@@ -540,8 +540,8 @@ function jersey(a){
 }
 function allNames(){return S.men.concat(S.women).map(p=>p.n.trim()).filter(Boolean);}
 function renderGt(){
-  $('gt').innerHTML='<div class="hero"><p class="kick">Giải cầu lông TED – Hưng Ngọc mở rộng</p><h2>POWER CUP 2027</h2><p>Sân chơi giao lưu cầu lông dành cho nhân viên, người thân, đối tác và các bạn CLB cầu lông Xóm Mới. Đánh vui, đánh hết mình, cùng ra sân!</p></div>'+
-  '<div class="facts">'+[['Thời gian','Chủ nhật 10/01/2027, 16h00–18h00'],['Địa điểm','Sân Lương Minh Nguyệt, thuê 3 sân'],['Nội dung','Đôi nam · Đôi nữ · Đôi nam nữ'],['Đăng ký','Đến hết ngày 27/12/2026, qua bình chọn nhóm Zalo'],['Quyền lợi','Tặng áo thi đấu cho mọi VĐV'],['Giải thưởng','Bí mật đến tiệc trao giải']].map(([k,v])=>'<div class="fact"><span>'+k+'</span><b>'+v+'</b></div>').join('')+'</div>'+
+  $('gt').innerHTML='<div class="hero"><p class="kick">Giải cầu lông CLB Xóm Mới</p><h2>POWER CUP 2027</h2><p>Sân chơi giao lưu của CLB cầu lông Xóm Mới, cùng nhân viên, người thân và đối tác. Đánh vui, đánh hết mình, cùng ra sân!</p></div>'+
+  '<div class="facts">'+[['Thời gian','Chủ nhật 10/01/2027, 16h00–18h00'],['Địa điểm','Sân The B, thuê 3 sân'],['Nội dung','Đôi nam · Đôi nữ · Đôi nam nữ'],['Đăng ký','Đến hết ngày 27/12/2026, qua bình chọn nhóm Zalo'],['Quyền lợi','Tặng áo thi đấu cho mọi VĐV'],['Giải thưởng','Bí mật đến tiệc trao giải']].map(([k,v])=>'<div class="fact"><span>'+k+'</span><b>'+v+'</b></div>').join('')+'</div>'+
   '<div class="grid"><div class="card"><h3>Thể thức</h3><ul class="ul"><li>Mỗi nội dung có trưởng nhóm cố định. Các bạn còn lại bốc thăm ngẫu nhiên để ghép cặp với trưởng nhóm.</li><li>Từ 5 cặp trở lên chia 2 bảng đánh vòng tròn, nhất và nhì mỗi bảng vào bán kết, rồi chung kết. Từ 4 cặp trở xuống đánh vòng tròn rồi chung kết.</li><li>Đôi nam nữ: các bạn nam bị loại ở vòng bảng đôi nam được bốc thăm ghép với các bạn nữ.</li><li>Mỗi trận 1 set 21 điểm. Lịch và tỷ số cập nhật trực tiếp trên trang này.</li></ul></div>'+
   '<div class="card"><h3>Sau chung kết</h3><ul class="ul"><li>Tiệc trao giải cho các cặp vô địch và á quân.</li><li>Karaoke giao lưu cùng toàn đội.</li></ul><h3 style="margin-top:16px">Nhà tài trợ</h3><ul class="ul"><li>Công ty TNHH Kỹ thuật Điện Hưng Ngọc</li><li>Công ty TNHH Kỹ thuật TED</li></ul><h3 style="margin-top:16px">Liên hệ</h3><p class="hint" style="margin:0">Hotline/Zalo 0344 120 655 · Nhóm Zalo của giải</p></div></div>'+
   '<p class="note">Không nhận VĐV chuyên nghiệp. Ban tổ chức có quyền điều chỉnh lịch và thể thức cho phù hợp thực tế.</p>';

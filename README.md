@@ -1,6 +1,6 @@
 # POWER CUP 2027
 
-Trang bốc thăm, lịch thi đấu và bảng xếp hạng của Giải cầu lông TED – Hưng Ngọc mở rộng.
+Trang bốc thăm, lịch thi đấu và bảng xếp hạng của Giải cầu lông CLB Xóm Mới.
 
 - `index.html`: trang web.
 - `config.js`: link Web App Apps Script của Google Sheet giải đấu.
