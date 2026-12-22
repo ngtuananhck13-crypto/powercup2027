@@ -354,19 +354,19 @@ function baseMatches(){
 }
 /* ---------- Super Classic: 4 trưởng nhóm điểm cao nhất ---------- */
 function leaderTable(){
-  const lead=S.men.concat(S.women).filter(p=>p.l&&p.n.trim()).map(p=>p.n.trim());
+  const lead=S.men.filter(p=>p.l&&p.n.trim()).map(p=>p.n.trim());
   const r=lead.map(n=>({n,p:0,w:0,f:0,a:0}));
-  for(const m of baseMatches()){if(m.e==='mix'||m.a==null||m.b==null||!done(m.id))continue;
+  for(const m of baseMatches()){if(m.e!=='nam'||m.a==null||m.b==null||!done(m.id))continue;
     const [x,y]=S.sc[m.id].map(Number),E=S.ev[m.e];
     [[m.a,x,y],[m.b,y,x]].forEach(([i,f,a])=>E.pairs[i].forEach(n=>{const t=r.find(z=>z.n===n);if(t){t.p++;t.f+=f;t.a+=a;if(f>a)t.w++;}}));}
   return r.sort((u,v)=>v.w-u.w||(v.f-v.a)-(u.f-u.a)||v.f-u.f);
 }
-function scReady(){const M=baseMatches().filter(m=>m.e!=='mix');return M.length>0&&M.every(m=>m.a!=null&&m.b!=null&&done(m.id));}
+function scReady(){const M=baseMatches().filter(m=>m.e==='nam');return M.length>0&&M.every(m=>m.a!=null&&m.b!=null&&done(m.id));}
 function scPairs(){if(!scReady())return null;const t=leaderTable();if(t.length<4)return null;return[[t[0].n,t[3].n],[t[1].n,t[2].n]];}
 function superMatch(){
-  if(!S.ev.nam&&!S.ev.nu)return null;
+  if(!S.ev.nam)return null;
   const P=scPairs();
-  return{id:'sc-1',e:'sc',st:'Top 4 trưởng nhóm',a:P?0:null,b:P?1:null,la:'Hạng 1 + Hạng 4 trưởng nhóm',lb:'Hạng 2 + Hạng 3 trưởng nhóm',ko:3};
+  return{id:'sc-1',e:'sc',st:'Top 4 trưởng nhóm nam',a:P?0:null,b:P?1:null,la:'Hạng 1 + Hạng 4 trưởng nhóm',lb:'Hạng 2 + Hạng 3 trưởng nhóm',ko:3};
 }
 function allMatches(){const L=baseMatches(),m=superMatch();if(m)L.push(m);return L;}
 function players(m){
@@ -381,7 +381,7 @@ function schedule(){
     let min=0;
     if(m.ko===1)min=lastSlot(x=>x.e===m.e&&!x.ko)+1;
     if(m.ko===2)min=lastSlot(x=>x.e===m.e&&x.ko===1)+1;
-    if(m.ko===3)min=lastSlot(x=>x.e==='nam'||x.e==='nu')+1;
+    if(m.ko===3)min=lastSlot(x=>x.e==='nam')+1;
     if(m.e==='mix'&&!m.ko)min=Math.max(min,0);
     const ps=players(m);
     for(let s=min;;s++){
@@ -502,8 +502,8 @@ function renderBxh(){
   }
   const sm=superMatch();
   if(sm){const T=leaderTable(),w=winner(sm);
-    h+='<h2 class="sch">SUPER CLASSIC</h2><p class="hint">Trận siêu kinh điển cuối giải: 4 trưởng nhóm điểm cao nhất (tính cả đôi nam và đôi nữ) ghép Hạng 1 + Hạng 4 gặp Hạng 2 + Hạng 3. Xếp theo số trận thắng, rồi hiệu số, rồi điểm ghi được. Danh sách chốt khi đánh xong đôi nam và đôi nữ.</p><div class="grid">'+
-    '<div class="card"><h3>Bảng điểm trưởng nhóm</h3><div class="scroll"><table class="std"><thead><tr><th>Trưởng nhóm</th><th>Trận</th><th>Thắng</th><th>Hiệu số</th></tr></thead><tbody>'+
+    h+='<h2 class="sch">SUPER CLASSIC</h2><p class="hint">Trận siêu kinh điển cuối giải: 4 trưởng nhóm nam điểm cao nhất ở nội dung đôi nam, Hạng 1 + Hạng 4 gặp Hạng 2 + Hạng 3. Xếp theo số trận thắng, rồi hiệu số, rồi điểm ghi được. Danh sách chốt khi đánh xong đôi nam.</p><div class="grid">'+
+    '<div class="card"><h3>Bảng điểm trưởng nhóm nam</h3><div class="scroll"><table class="std"><thead><tr><th>Trưởng nhóm</th><th>Trận</th><th>Thắng</th><th>Hiệu số</th></tr></thead><tbody>'+
     T.map((r,k)=>'<tr'+(k<4?' class="top4"':'')+'><td>'+(k+1)+'. '+esc(short(r.n))+'</td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+(r.f-r.a>0?'+':'')+(r.f-r.a)+'</td></tr>').join('')+'</tbody></table></div></div>'+
     '<div class="card"><h3>Trận Super Classic</h3><div class="ko"><div class="m"><span class="ev">'+esc(sm.st)+(done(sm.id)?' · '+esc(S.sc[sm.id].join(' – ')):'')+'</span><div class="sd">'+side(sm,'a')+'</div><div class="sd">'+side(sm,'b')+'</div>'+(w!=null?'<b class="win">Thắng: '+esc(pname('sc',w))+'</b>':'')+'</div></div></div></div>';}
   $('bxh').innerHTML=h||'<h2>Bảng xếp hạng</h2><p class="hint">Chưa bốc thăm.</p>';
@@ -574,7 +574,7 @@ function allNames(){return S.men.concat(S.women).map(p=>p.n.trim()).filter(Boole
 function renderGt(){
   $('gt').innerHTML='<div class="hero"><p class="kick">Giải cầu lông CLB Xóm Mới</p><h2>POWER CUP 2027</h2><p>Sân chơi giao lưu của CLB cầu lông Xóm Mới, cùng nhân viên, người thân và đối tác. Đánh vui, đánh hết mình, cùng ra sân!</p></div>'+
   '<div class="facts">'+[['Thời gian','Chủ nhật 10/01/2027, 16h00–18h00'],['Địa điểm','Sân The B, thuê 3 sân'],['Nội dung','Đôi nam · Đôi nữ · Đôi nam nữ'],['Đăng ký','Đến hết ngày 27/12/2026, qua bình chọn nhóm Zalo'],['Quyền lợi','Tặng áo thi đấu cho mọi VĐV'],['Giải thưởng','Bí mật đến tiệc trao giải']].map(([k,v])=>'<div class="fact"><span>'+k+'</span><b>'+v+'</b></div>').join('')+'</div>'+
-  '<div class="grid"><div class="card"><h3>Thể thức</h3><ul class="ul"><li>Mỗi nội dung có trưởng nhóm cố định. Các bạn còn lại bốc thăm ngẫu nhiên để ghép cặp với trưởng nhóm.</li><li>Từ 5 cặp trở lên chia 2 bảng đánh vòng tròn, nhất và nhì mỗi bảng vào bán kết, rồi chung kết. Từ 4 cặp trở xuống đánh vòng tròn rồi chung kết.</li><li>Đôi nam nữ: các bạn nam bị loại ở vòng bảng đôi nam được bốc thăm ghép với các bạn nữ.</li><li>SUPER CLASSIC: trận siêu kinh điển cuối giải giữa 4 trưởng nhóm có điểm cao nhất, Hạng 1 + Hạng 4 gặp Hạng 2 + Hạng 3.</li><li>Mỗi trận 1 set 21 điểm. Lịch và tỷ số cập nhật trực tiếp trên trang này.</li></ul></div>'+
+  '<div class="grid"><div class="card"><h3>Thể thức</h3><ul class="ul"><li>Mỗi nội dung có trưởng nhóm cố định. Các bạn còn lại bốc thăm ngẫu nhiên để ghép cặp với trưởng nhóm.</li><li>Từ 5 cặp trở lên chia 2 bảng đánh vòng tròn, nhất và nhì mỗi bảng vào bán kết, rồi chung kết. Từ 4 cặp trở xuống đánh vòng tròn rồi chung kết.</li><li>Đôi nam nữ: các bạn nam bị loại ở vòng bảng đôi nam được bốc thăm ghép với các bạn nữ.</li><li>SUPER CLASSIC: trận siêu kinh điển cuối giải giữa 4 trưởng nhóm nam có điểm cao nhất, Hạng 1 + Hạng 4 gặp Hạng 2 + Hạng 3.</li><li>Mỗi trận 1 set 21 điểm. Lịch và tỷ số cập nhật trực tiếp trên trang này.</li></ul></div>'+
   '<div class="card"><h3>Sau chung kết</h3><ul class="ul"><li>Tiệc trao giải cho các cặp vô địch và á quân.</li><li>Karaoke giao lưu cùng toàn đội.</li></ul><h3 style="margin-top:16px">Nhà tài trợ</h3><ul class="ul"><li>Công ty TNHH Kỹ thuật Điện Hưng Ngọc</li><li>Công ty TNHH Kỹ thuật TED</li></ul><h3 style="margin-top:16px">Liên hệ</h3><p class="hint" style="margin:0">Hotline/Zalo 0344 120 655 · Nhóm Zalo của giải</p></div></div>'+
   '<p class="note">Không nhận VĐV chuyên nghiệp. Ban tổ chức có quyền điều chỉnh lịch và thể thức cho phù hợp thực tế.</p>';
 }
