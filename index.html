@@ -221,6 +221,8 @@ nav button.adm.on{background:var(--lime);color:var(--navy);border-color:var(--li
 .aov{margin-top:4px}
 .aogrp{margin:22px 0 2px;font-size:18px}
 .aostock{font-size:13px;font-weight:700;color:#2e7d32}
+.lc-nv{position:absolute;inset:0;display:grid;place-items:center;z-index:3;pointer-events:none;font-size:clamp(11px,2.2vw,17px);font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.8);text-shadow:0 1px 3px rgba(0,0,0,.55);transform:rotate(-32deg);white-space:nowrap}
+.lc-nv::before{content:"";position:absolute;left:-40%;right:-40%;top:50%;height:2.1em;transform:translateY(-50%);background:rgba(200,16,46,.42);z-index:-1}
 </style>
 </head>
 <body>
@@ -258,8 +260,9 @@ nav button.adm.on{background:var(--lime);color:var(--navy);border-color:var(--li
 {
 const $=i=>document.getElementById(i);
 const API=(window.POWERCUP_API||'').trim();
-const MEN0=["Quang Tuân","Hoàng Duy","Tiến Đạt","Gia Huy","Hào","Minh Tiến","Tuấn Anh","Hoài Tân","Trần Bảo","Minh Trí","Nam 11","Nam 12"],WOM0=["Ngọc Tình","Phương Linh","Thanh Nhàn","Ngọc Đài","Thảo Nguyên","Thúy Hằng"];
-const DEF={"ver":0,"men":MEN0.map((n,i)=>({n,l:i<5})),"women":WOM0.map((n,i)=>({n,l:i<3})),"ev":{},"mixSel":[],"sc":{}};
+const MEN0=["Quang Tuân","Hoàng Duy","Tiến Đạt","Gia Huy","Hào","Minh Tiến","Tuấn Anh","Hoài Tân","Trần Bảo","Minh Trí","Trần Luật","Nguyên Duyên"],WOM0=["Ngọc Tình","Phương Linh","Thanh Nhàn","Ngọc Đài","Thảo Nguyên","Thúy Hằng","Huỳnh Tiên"];
+const VOTED0=["Ngọc Tình","Trần Bảo","Tiến Đạt","Thảo Nguyên","Minh Tiến","Thanh Nhàn","Thúy Hằng","Minh Trí","Tuấn Anh"];
+const DEF={"ver":0,"men":MEN0.map((n,i)=>({n,l:i<5,v:VOTED0.includes(n)})),"women":WOM0.map((n,i)=>({n,l:i<3,v:VOTED0.includes(n)})),"ev":{},"mixSel":[],"sc":{}};
 let S0=JSON.parse(JSON.stringify(DEF));
 let S=JSON.parse(JSON.stringify(S0)),dirty=false,admin=false,PIN=localStorage.getItem('pc27pin')||'';
 const EV={nam:'Đôi nam',nu:'Đôi nữ',mix:'Đôi nam nữ'};
@@ -383,7 +386,7 @@ function peopleCard(e){
   const L=e==='nam'?S.men:S.women,key=e==='nam'?'men':'women';
   const nl=L.filter(p=>p.l).length;
   return '<div class="card"><h3>'+(e==='nam'?'Nam':'Nữ')+' ('+L.length+' người, '+nl+' trưởng nhóm)</h3><div class="plist">'+
-    L.map((p,i)=>'<div class="prow"><input type="text" id="'+key+'-'+i+'" data-k="'+key+'" data-i="'+i+'" value="'+esc(p.n)+'" aria-label="Tên"><label class="ld"><input type="checkbox" data-lk="'+key+'" data-i="'+i+'"'+(p.l?' checked':'')+'> Trưởng nhóm</label></div>').join('')+
+    L.map((p,i)=>'<div class="prow"><input type="text" id="'+key+'-'+i+'" data-k="'+key+'" data-i="'+i+'" value="'+esc(p.n)+'" aria-label="Tên"><label class="ld"><input type="checkbox" data-lk="'+key+'" data-i="'+i+'"'+(p.l?' checked':'')+'> Trưởng nhóm</label><label class="ld"><input type="checkbox" data-vk="'+key+'" data-i="'+i+'"'+(p.v?' checked':'')+'> Đã bình chọn</label></div>').join('')+
     '</div><div class="btns"><button class="b g" data-add="'+key+'">Thêm người</button>'+(L.length>2?'<button class="b g" data-del="'+key+'">Bớt người cuối</button>':'')+'</div></div>';
 }
 let justDrawn=null;
@@ -415,7 +418,8 @@ function board(e){
   const anim=justDrawn===e;
   const nl=E?(e==='mix'?0:(e==='nam'?S.men:S.women).filter(p=>p.l&&p.n.trim()).length):top.length;
   const tag=EV[e];
-  const lc=(n,kind,role,i,drawn)=>'<div class="lc '+kind+(n==null&&kind==='plat'?' dim':'')+(drawn&&anim?' pop':'')+'"'+(drawn&&anim?' style="animation-delay:'+(i*0.5)+'s"':'')+'><i class="cn tl"></i><i class="cn tg"></i><i class="cn tr"></i><div class="lc-in"><div class="lc-por">'+
+  const nv=n=>{if(n==null||e==='mix')return false;const p=S.men.concat(S.women).find(x=>x.n.trim()===n.trim());return !!(p&&p.l&&!p.v);};
+  const lc=(n,kind,role,i,drawn)=>'<div class="lc '+kind+(n==null&&kind==='plat'?' dim':'')+(drawn&&anim?' pop':'')+'"'+(drawn&&anim?' style="animation-delay:'+(i*0.5)+'s"':'')+'><i class="cn tl"></i><i class="cn tg"></i><i class="cn tr"></i><div class="lc-in"><div class="lc-por">'+(kind==='gold'&&nv(n)?'<span class="lc-nv">Chưa bình chọn</span>':'')+
     (n==null?'<span class="lc-q">?</span>':(AV[n.trim()]?'<img src="'+esc(AV[n.trim()])+'" alt="" loading="lazy">':ANIsvg(aniIdx(n))))+'</div><div class="lc-role">'+role+(n!=null?' · '+ANI[aniIdx(n)][0]:'')+'</div><div class="lc-name">'+(n==null?'Chưa xác định':esc(short(n)))+'</div><div class="lc-bar"><i></i>'+tag+'<span>Cặp '+(i+1)+'</span></div></div></div>';
   let h='<div class="board">'+top.map((t,i)=>'<div class="duo">'+lc(t,'gold',e==='mix'?'Nữ':(i<nl?'Trưởng nhóm':'Trưởng nhóm'),i,E&&e!=='mix'&&i>=nl)+'<div class="x" aria-hidden="true">✕</div>'+
     lc(bot[i]||null,'plat',bot[i]?(e==='mix'?'Nam':'Đồng đội'):'Chờ bốc thăm',i,!!bot[i])+'</div>').join('')+'</div>';
@@ -487,6 +491,7 @@ document.addEventListener('change',ev=>{
   const t=ev.target;
   if(t.dataset.k&&t.dataset.i!=null&&t.type==='text'){S[t.dataset.k][+t.dataset.i].n=t.value;touch();renderStats();return;}
   if(t.dataset.lk){S[t.dataset.lk][+t.dataset.i].l=t.checked;touch();renderBoc();return;}
+  if(t.dataset.vk){S[t.dataset.vk][+t.dataset.i].v=t.checked;touch();renderBoc();return;}
   if(t.dataset.mix!=null){const n=t.dataset.mix;S.mixSel=S.mixSel.filter(x=>x!==n);if(t.checked)S.mixSel.push(n);touch();return;}
   if(t.dataset.s){const id=t.dataset.s;S.sc[id]=S.sc[id]||['',''];S.sc[id][+t.dataset.k]=t.value===''?'':Math.max(0,Math.min(40,+t.value));touch();const keep=t.id;render();const el=$(keep);if(el){el.focus();}return;}
 });
