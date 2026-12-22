@@ -283,7 +283,7 @@ nav button.adm.on{background:var(--lime);color:var(--navy);border-color:var(--li
 const $=i=>document.getElementById(i);
 const API=(window.POWERCUP_API||'').trim();
 const MEN0=["Quang Tuân","Hoàng Duy","Tiến Đạt","Gia Huy","Hào","Minh Tiến","Tuấn Anh","Hoài Tân","Trần Bảo","Minh Trí","Trần Luật","Nam 12"],WOM0=["Ngọc Tình","Phương Linh","Thanh Nhàn","Ngọc Đài","Thảo Nguyên","Thúy Hằng","Huỳnh Tiên"];
-const VOTED0=["Quang Tuân","Ngọc Tình","Trần Bảo","Tiến Đạt","Thảo Nguyên","Minh Tiến","Thanh Nhàn","Thúy Hằng","Minh Trí","Tuấn Anh"];
+const VOTED0=["Quang Tuân","Ngọc Tình","Trần Bảo","Tiến Đạt","Thảo Nguyên","Minh Tiến","Thanh Nhàn","Thúy Hằng","Minh Trí","Tuấn Anh","Hoàng Duy","Ngọc Đài","Gia Huy"];
 const DEF={"ver":0,"men":MEN0.map((n,i)=>({n,l:i<5,v:VOTED0.includes(n)})),"women":WOM0.map((n,i)=>({n,l:i<3,v:VOTED0.includes(n)})),"ev":{},"mixSel":[],"sc":{}};
 let S0=JSON.parse(JSON.stringify(DEF));
 let S=JSON.parse(JSON.stringify(S0)),dirty=false,admin=false,PIN=localStorage.getItem('pc27pin')||'';
