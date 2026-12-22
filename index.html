@@ -529,7 +529,7 @@ function podium(e){
   const ko=koMatches(e),F=ko.find(m=>m.st==='Chung kết'),SF=ko.filter(m=>m.st.startsWith('Bán kết'));
   const fw=F&&F.a!=null&&F.b!=null?winner(F):null;
   let has3=SF.length>0;
-  if(!S.ev[e]){const L=e==='nam'?S.men:S.women,c=L.filter(p=>p.n.trim()).length,np=e==='mix'?Math.min(S.women.filter(p=>p.n.trim()).length,S.men.filter(p=>p.n.trim()).length):Math.floor(c/2);has3=np>=5;}
+  if(!S.ev[e]){const L=e==='nam'?S.men:S.women,c=L.filter(p=>p.n.trim()).length,nm=S.men.filter(p=>p.n.trim()).length,np=e==='mix'?Math.min(S.women.filter(p=>p.n.trim()).length,nm-(Math.floor(nm/2)>=5?8:Math.floor(nm/2)>=3?4:0)):Math.floor(c/2);has3=np>=5;}
   rows.push({k:e+'-1',ic:'🥇',t:'Vô địch',n:fw!=null?pname(e,fw):null});
   rows.push({k:e+'-2',ic:'🥈',t:'Á quân',n:fw!=null?pname(e,fw===F.a?F.b:F.a):null});
   if(has3){const ls=SF.map(m=>{const w=m.a!=null&&m.b!=null?winner(m):null;return w==null?null:pname(e,w===m.a?m.b:m.a);});
