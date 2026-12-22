@@ -538,12 +538,8 @@ function podium(e){
   return rows;
 }
 const FUN=[
- {k:'f-smash',ic:'⚡',t:'Cú đập sấm sét',d:'Cú smash uy lực nhất giải'},
- {k:'f-cuu',ic:'🧤',t:'Siêu cứu bóng',d:'Pha cứu bóng không tưởng nhất'},
  {k:'f-style',ic:'😎',t:'Phong cách nhất',d:'Đẹp nhất sân, từ áo tới giày'},
- {k:'f-cuoi',ic:'😄',t:'Nụ cười của giải',d:'Vui vẻ, lan toả năng lượng nhất'},
- {k:'f-fair',ic:'🤝',t:'Fair-play',d:'Thi đấu đẹp, tôn trọng đồng đội và đối thủ'},
- {k:'f-co',ic:'📣',t:'Cổ động viên số 1',d:'Hò hét cổ vũ nhiệt tình nhất'}
+ {k:'f-fair',ic:'🤝',t:'Fair-play',d:'Thi đấu đẹp, tôn trọng đồng đội và đối thủ'}
 ];
 function closeLoss(){
   let best=null;
@@ -555,7 +551,6 @@ function prizeNames(){
   const got=new Set(),add=t=>(t||'').split(/ \/ |\n/).forEach(n=>{n=n.trim();if(n&&n!=='Chờ kết quả')got.add(n);});
   for(const e of['nam','nu','mix','sc'])podium(e).forEach(r=>add(r.n));
   const F=S.fun||{};FUN.forEach(f=>add(F[f.k]));
-  const c=closeLoss();if(c)add(c.n);
   return got;
 }
 function renderGiai(){
@@ -568,19 +563,17 @@ function renderGiai(){
       '</div></div>').join('')+'</div>';
   }
   h+='</div>';
-  const F=S.fun||{},names=allNames(),c=closeLoss();
-  h+='<h2 style="margin-top:22px">Giải vui</h2><p class="hint">Ai cũng có quà! BTC chọn người nhận các giải vui sau khi xem thi đấu. VĐV nào chưa nhận giải nào sẽ tự động nhận Giải Chiến binh POWER CUP.</p><div class="grid">';
+  const F=S.fun||{},names=allNames();
+  h+='<h2 style="margin-top:22px">Giải vui</h2><p class="hint">Ai cũng có quà! BTC chọn người nhận giải Phong cách nhất và Fair-play sau khi xem thi đấu. VĐV nào chưa nhận giải nào sẽ tự động nhận Giải Chiến binh POWER CUP.</p><div class="grid">';
   const row=(ic,t,d,k,who)=>'<div class="pzr"><span class="pzi" aria-hidden="true">'+ic+'</span><div class="pzb"><b>'+esc(t)+'</b><span class="pzg">'+esc(d)+'</span>'+who+
     (admin?'<input type="text" data-pz="'+k+'" value="'+esc(P[k]||'')+'" placeholder="'+PZDEF+'" aria-label="Phần thưởng '+esc(t)+'">':'<span class="pzg">🎁 '+esc(P[k]||PZDEF)+'</span>')+'</div></div>';
-  const half=Math.ceil(FUN.length/2);
-  [FUN.slice(0,half),FUN.slice(half)].forEach(part=>{
+  [FUN].forEach(part=>{
     h+='<div class="card pz">'+part.map(f=>row(f.ic,f.t,f.d,f.k,admin?
       '<select data-fun="'+f.k+'" aria-label="Người nhận '+esc(f.t)+'"><option value="">Chọn người nhận</option>'+names.map(n=>'<option'+(F[f.k]===n?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>':
       '<span class="pzn'+(F[f.k]?'':' tbd')+'">'+esc(F[f.k]?short(F[f.k]):'BTC sẽ công bố')+'</span>')).join('')+'</div>';
   });
   const got=prizeNames(),rest=names.filter(n=>!got.has(n)),fin=allMatches().length>0&&allMatches().every(m=>m.a!=null&&m.b!=null&&done(m.id));
   h+='<div class="card pz">'+
-    row('💔','Thua trong gang tấc','Cặp thua sát nút nhất giải (tự động)','f-gang','<span class="pzn'+(c?'':' tbd')+'">'+esc(c?c.n+' ('+c.sc+', '+c.ev+')':'Chờ kết quả')+'</span>')+
     row('🛡️','Chiến binh POWER CUP','Tặng tất cả VĐV chưa nhận giải nào (tự động)','f-cb','<span class="pzn'+(fin||admin?'':' tbd')+'">'+(fin||admin?esc(rest.length?rest.map(short).join('\n'):'Ai cũng đã có giải'):'Chốt sau khi đánh xong')+'</span>'+(admin&&!fin?'<span class="pzg">Tạm tính theo kết quả hiện tại, '+rest.length+' người.</span>':''))+
   '</div></div><p class="note">Sau lễ trao giải là karaoke giao lưu cùng toàn đội.</p>';
   $('giai').innerHTML=h;
