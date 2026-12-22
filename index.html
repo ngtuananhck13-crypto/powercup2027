@@ -225,6 +225,10 @@ nav button.adm.on{background:var(--lime);color:var(--navy);border-color:var(--li
 .lc-nv::before{content:"";position:absolute;left:-40%;right:-40%;top:50%;height:2.1em;transform:translateY(-50%);background:rgba(200,16,46,.42);z-index:-1}
 .sch{letter-spacing:.06em;background:linear-gradient(90deg,#e2b24a,#c8102e);-webkit-background-clip:text;background-clip:text;color:transparent}
 .std tr.top4 td{font-weight:800}.std tr.top4 td:first-child{color:#b8860b}
+.pz{display:grid;gap:10px;align-content:start}.pzr{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.pz h3+.pzr{border-top:0}
+.pzi{font-size:30px;line-height:1}.pzb{display:grid;gap:3px;flex:1;min-width:0}.pzb b{font-size:15px}.pzn{font-weight:800;font-size:16px;white-space:pre-line}.pzn.tbd{color:var(--mut);font-weight:600}
+.pzg{font-size:14px;color:var(--mut)}.pzb input{font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:40px;width:100%}
+.pzsc{border-color:#e2b24a}
 </style>
 </head>
 <body>
@@ -242,6 +246,7 @@ nav button.adm.on{background:var(--lime);color:var(--navy);border-color:var(--li
     <button role="tab" data-t="boc" aria-selected="false">Bốc thăm</button>
     <button role="tab" data-t="lich" aria-selected="false">Lịch thi đấu</button>
     <button role="tab" data-t="bxh" aria-selected="false">Bảng xếp hạng</button>
+    <button role="tab" data-t="giai" aria-selected="false">Giải thưởng</button>
     <button role="tab" data-t="ao" aria-selected="false">Chọn áo</button>
     <span style="flex:1"></span><span class="upd" id="upd"></span><button class="adm" id="adm">BTC</button>
   </nav>
@@ -252,6 +257,7 @@ nav button.adm.on{background:var(--lime);color:var(--navy);border-color:var(--li
   <section id="boc"></section>
   <section id="lich"></section>
   <section id="bxh"></section>
+  <section id="giai"></section>
   <section id="ao"></section>
   <p class="note" style="text-align:center">Biểu tượng thú: game-icons.net (CC BY 3.0)</p>
 </main>
@@ -514,16 +520,45 @@ function renderBxh(){
     '<div class="card"><h3>Trận Super Classic</h3><div class="ko"><div class="m"><span class="ev">'+esc(sm.st)+(done(sm.id)?' · '+esc(S.sc[sm.id].join(' – ')):'')+'</span><div class="sd">'+side(sm,'a')+'</div><div class="sd">'+side(sm,'b')+'</div>'+(w!=null?'<b class="win">Thắng: '+esc(pname('sc',w))+'</b>':'')+'</div></div></div></div>';}
   $('bxh').innerHTML=h||'<h2>Bảng xếp hạng</h2><p class="hint">Chưa bốc thăm.</p>';
 }
-function render(){renderStats();renderGt();renderBoc();renderLich();renderBxh();renderAo();}
+/* ---------- Giải thưởng ---------- */
+const PZDEF='Bí mật, công bố tại tiệc trao giải';
+function podium(e){
+  const rows=[];
+  if(e==='sc'){const m=superMatch(),w=m&&m.a!=null&&m.b!=null?winner(m):null;
+    rows.push({k:'sc-1',ic:'🏆',t:'Đội thắng SUPER CLASSIC',n:w!=null?pname('sc',w):null});return rows;}
+  const ko=koMatches(e),F=ko.find(m=>m.st==='Chung kết'),SF=ko.filter(m=>m.st.startsWith('Bán kết'));
+  const fw=F&&F.a!=null&&F.b!=null?winner(F):null;
+  let has3=SF.length>0;
+  if(!S.ev[e]){const L=e==='nam'?S.men:S.women,c=L.filter(p=>p.n.trim()).length,np=e==='mix'?Math.min(S.women.filter(p=>p.n.trim()).length,S.men.filter(p=>p.n.trim()).length):Math.floor(c/2);has3=np>=5;}
+  rows.push({k:e+'-1',ic:'🥇',t:'Vô địch',n:fw!=null?pname(e,fw):null});
+  rows.push({k:e+'-2',ic:'🥈',t:'Á quân',n:fw!=null?pname(e,fw===F.a?F.b:F.a):null});
+  if(has3){const ls=SF.map(m=>{const w=m.a!=null&&m.b!=null?winner(m):null;return w==null?null:pname(e,w===m.a?m.b:m.a);});
+    rows.push({k:e+'-3',ic:'🥉',t:'Đồng hạng ba',n:ls.some(Boolean)?ls.map(x=>x||'Chờ kết quả').join('\n'):null});}
+  return rows;
+}
+function renderGiai(){
+  const P=S.prize||{};
+  let h='<h2>Giải thưởng</h2><p class="hint">Tên người nhận giải tự cập nhật theo kết quả thi đấu. Trao giải tại tiệc sau chung kết.'+(admin?' BTC sửa nội dung quà trong từng ô rồi bấm Lưu.':'')+'</p><div class="grid">';
+  for(const e of['nam','nu','mix','sc']){
+    h+='<div class="card pz'+(e==='sc'?' pzsc':'')+'"><h3'+(e==='sc'?' class="sch"':'')+'>'+EV[e]+'</h3>'+podium(e).map(r=>
+      '<div class="pzr"><span class="pzi" aria-hidden="true">'+r.ic+'</span><div class="pzb"><b>'+esc(r.t)+'</b><span class="pzn'+(r.n?'':' tbd')+'">'+esc(r.n||'Chờ kết quả')+'</span>'+
+      (admin?'<input type="text" data-pz="'+r.k+'" value="'+esc(P[r.k]||'')+'" placeholder="'+PZDEF+'" aria-label="Phần thưởng '+esc(r.t)+'">':'<span class="pzg">🎁 '+esc(P[r.k]||PZDEF)+'</span>')+
+      '</div></div>').join('')+'</div>';
+  }
+  h+='</div><p class="note">Sau lễ trao giải là karaoke giao lưu cùng toàn đội.</p>';
+  $('giai').innerHTML=h;
+}
+function render(){renderStats();renderGt();renderBoc();renderLich();renderBxh();renderGiai();renderAo();}
 
 /* ---------- events ---------- */
 document.querySelector('nav').addEventListener('click',ev=>{const b=ev.target.closest('button[data-t]');if(!b)return;show(b.dataset.t);location.hash=b.dataset.t;});
-function show(t){if(!['gt','boc','lich','bxh','ao'].includes(t))t='gt';document.querySelectorAll('nav button[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===t));}
+function show(t){if(!['gt','boc','lich','bxh','giai','ao'].includes(t))t='gt';document.querySelectorAll('nav button[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===t));}
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 document.addEventListener('change',ev=>{
   const t=ev.target;
   if(t.dataset.k&&t.dataset.i!=null&&t.type==='text'){S[t.dataset.k][+t.dataset.i].n=t.value;touch();renderStats();return;}
   if(t.dataset.lk){S[t.dataset.lk][+t.dataset.i].l=t.checked;touch();renderBoc();return;}
+  if(t.dataset.pz){S.prize=S.prize||{};S.prize[t.dataset.pz]=t.value.trim();touch();return;}
   if(t.dataset.vk){S[t.dataset.vk][+t.dataset.i].v=t.checked;touch();renderBoc();return;}
   if(t.dataset.mix!=null){const n=t.dataset.mix;S.mixSel=S.mixSel.filter(x=>x!==n);if(t.checked)S.mixSel.push(n);touch();return;}
   if(t.dataset.s){const id=t.dataset.s;S.sc[id]=S.sc[id]||['',''];S.sc[id][+t.dataset.k]=t.value===''?'':Math.max(0,Math.min(40,+t.value));touch();const keep=t.id;render();const el=$(keep);if(el){el.focus();}return;}
