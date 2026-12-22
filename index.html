@@ -464,7 +464,6 @@ function pairsCard(e){
   return h+'</div>';
 }
 function scCard(){
-  if(!S.ev.nam)return '';
   const T=leaderTable(),played=T.some(r=>r.p>0),P=scPairs();
   return '<div class="card sccard"><h3 class="sch">SUPER CLASSIC</h3><p class="hint">Trận siêu kinh điển cuối giải: 4 trưởng nhóm nam điểm cao nhất ở đôi nam, Hạng 1 + Hạng 4 gặp Hạng 2 + Hạng 3. '+(P?'Đã chốt 4 người.':'Tên sẽ hiện khi đánh xong đôi nam.')+'</p>'+board('sc')+
     (!P&&played?'<div class="pool"><b>Tạm xếp:</b>'+T.slice(0,4).map((r,k)=>'<span>'+(k+1)+'. '+esc(short(r.n))+'</span>').join('')+'</div>':'')+'</div>';
