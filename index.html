@@ -337,7 +337,7 @@ function setEvent(e,pairs,bench){
 const done=id=>Array.isArray(S.sc[id])&&S.sc[id][0]!==''&&S.sc[id][1]!==''&&S.sc[id][0]!=null&&S.sc[id][1]!=null&&+S.sc[id][0]!==+S.sc[id][1];
 const winner=m=>done(m.id)?(+S.sc[m.id][0]>+S.sc[m.id][1]?m.a:m.b):null;
 function groupMatches(e){
-  const E=S.ev[e];if(!E||E.fmt==='ko')return[];
+  const E=S.ev[e];if(!E||E.fmt==='ko'||E.pairs.length===2)return[];
   const out=[];
   E.groups.forEach((g,gi)=>{for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++)out.push({id:e+'-'+gi+'-'+g[i]+'-'+g[j],e,st:E.groups.length>1?'Bảng '+'AB'[gi]:'Vòng tròn',gi,a:g[i],b:g[j]});});
   return out;
@@ -361,6 +361,7 @@ function koMatches(e){
     return out;
   }
   if(E.groups.length===1){
+    if(E.pairs.length===2){out.push({id:e+'-F',e,st:'Chung kết',a:E.groups[0][0],b:E.groups[0][1],ko:1});return out;}
     if(E.pairs.length<3)return out;
     const ok=groupDone(e,0),s=ok?standings(e,0):null;
     out.push({id:e+'-F',e,st:'Chung kết',a:ok?s[0].i:null,b:ok?s[1].i:null,la:'Nhất bảng',lb:'Nhì bảng',ko:1});
@@ -538,9 +539,41 @@ function matchHTML(m){
   const inp=k=>!admin?'<span class="sc">'+esc(sc[k])+'</span>':'<input type="number" min="0" max="40" inputmode="numeric" id="s-'+m.id+'-'+k+'" data-s="'+m.id+'" data-k="'+k+'" value="'+esc(sc[k])+'"'+(ready?'':' disabled')+' aria-label="Điểm">';
   return '<div class="m"><span class="ev">'+EV[m.e]+' · '+esc(m.st)+'</span><div class="sd">'+side(m,'a')+inp(0)+'</div><div class="sd">'+side(m,'b')+inp(1)+'</div></div>';
 }
+/* Lịch dự kiến trước khi bốc thăm: giả lập bốc thăm với những người đã đăng ký (đã bình chọn) */
+function provisional(){
+  const real=S;
+  try{
+    S=JSON.parse(JSON.stringify(real));
+    S.men=S.men.filter(p=>p.v&&p.n.trim());S.women=S.women.filter(p=>p.v&&p.n.trim());S.ev={};S.sc={};
+    const mk=(e,L)=>{const np=Math.floor(L.length/2);if(np<2)return;
+      const o=L.filter(p=>p.l).concat(L.filter(p=>!p.l)).map(p=>p.n.trim());
+      const pairs=[];for(let i=0;i<np;i++)pairs.push([o[i],o[np+i]]);
+      const idx=pairs.map((_,i)=>i);
+      S.ev[e]={pairs,bench:o.slice(2*np),groups:np<=4?[idx]:[idx.filter(i=>i%2===0),idx.filter(i=>i%2===1)]};};
+    const fill=()=>{for(let g=0;g<4;g++)for(const m of allMatches())if(m.a!=null&&m.b!=null&&!done(m.id))S.sc[m.id]=m.a<m.b?[21,15]:[15,21];};
+    mk('nam',S.men);mk('nu',S.women);fill();
+    const men=mixPool().men,wom=S.women.map(p=>p.n.trim()),k=Math.min(men.length,wom.length);
+    if(k>=2){const pairs=wom.slice(0,k).map((w,i)=>[men[i],w]),idx=pairs.map((_,i)=>i);
+      S.ev.mix=k===4?{pairs,bench:[],groups:[[0,1],[2,3]],fmt:'ko'}:{pairs,bench:[],groups:k<=4?[idx]:[idx.filter(i=>i%2===0),idx.filter(i=>i%2===1)]};}
+    fill();
+    return{sl:schedule(),men:S.men.length,wom:S.women.length,np:Object.fromEntries(['nam','nu','mix'].map(e=>[e,S.ev[e]?S.ev[e].pairs.length:0]))};
+  }finally{S=real;}
+}
+function provisionalHTML(){
+  const P=provisional();
+  if(!P.sl.length)return'<h2>Lịch thi đấu</h2><p class="hint">Cần thêm người đăng ký để xếp lịch.</p>';
+  const lab=(m,side)=>{const i=side?m.b:m.a,l=side?m.lb:m.la;
+    if(m.e==='sc')return side?'Hạng 2 + Hạng 3 trưởng nhóm':'Hạng 1 + Hạng 4 trưởng nhóm';
+    if(m.ko===2||(m.ko===1&&l))return l;return 'Cặp '+(i+1);};
+  const cell=m=>'<div class="m"><div class="ev">'+EV[m.e]+' · '+esc(m.e==='sc'?'Top 4 trưởng nhóm nam':m.st)+'</div><div class="sd"><span class="tbd">'+esc(lab(m,0))+'</span></div><div class="sd"><span class="tbd">'+esc(lab(m,1))+'</span></div></div>';
+  const n=P.sl.flat().length;
+  return '<h2>Lịch thi đấu dự kiến</h2><p class="hint">Tính theo '+(P.men+P.wom)+' người đã đăng ký ('+P.men+' nam, '+P.wom+' nữ): đôi nam '+P.np.nam+' cặp, đôi nữ '+P.np.nu+' cặp, đôi nam nữ '+P.np.mix+' cặp, cộng SUPER CLASSIC. Tổng '+n+' trận, '+P.sl.length+' lượt, dự kiến xong lúc '+hm(START+P.sl.length*SLOT)+'. Mỗi lượt khoảng '+SLOT+' phút (1 set 21 điểm), không ai phải đánh quá 2 trận liền. Sau khi bốc thăm, tên từng cặp sẽ hiện ở đây.</p>'+
+    '<div class="scroll"><table class="sched"><thead><tr><th>Giờ</th>'+[1,2,3].map(c=>'<th>Sân '+c+'</th>').join('')+'</tr></thead><tbody>'+
+    P.sl.map((row,s)=>'<tr><td>'+hm(START+s*SLOT)+'</td>'+[0,1,2].map(c=>'<td>'+(row[c]?cell(row[c]):(row.length?'':'<span class="hint">Nghỉ</span>'))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
 function renderLich(){
   const sl=schedule();
-  if(!sl.length){$('lich').innerHTML='<h2>Lịch thi đấu</h2><p class="hint">Bốc thăm ở tab đầu tiên để có lịch.</p>';return;}
+  if(!sl.length){$('lich').innerHTML=provisionalHTML();return;}
   let h='<h2>Lịch thi đấu theo lượt</h2><p class="hint">Mỗi lượt khoảng '+SLOT+' phút (1 set 21 điểm). Lịch tự xếp để không ai đánh 2 trận cùng lúc, và không ai phải đánh quá 2 trận liền nhau. '+(admin?'Nhập điểm ngay trong ô, rồi bấm Lưu ở dưới.':'Trang tự cập nhật tỷ số mỗi 30 giây.')+'</p>';
   if(sl.length>MAXSLOT)h+='<div class="warn">Cần '+sl.length+' lượt, dự kiến xong lúc '+hm(START+sl.length*SLOT)+', quá 18h00. Có thể bớt cặp, đánh 15 điểm hoặc thuê thêm giờ.</div>';
   h+='<div class="scroll"><table class="sched"><thead><tr><th>Giờ</th>'+[1,2,3].map(c=>'<th>Sân '+c+'</th>').join('')+'</tr></thead><tbody>'+
@@ -551,7 +584,7 @@ function renderBxh(){
   let h='';
   for(const e of['nam','nu','mix']){const E=S.ev[e];if(!E)continue;
     h+='<h2>'+EV[e]+'</h2><div class="grid">';
-    (E.fmt==='ko'?[]:E.groups).forEach((g,gi)=>{
+    (E.fmt==='ko'||E.pairs.length===2?[]:E.groups).forEach((g,gi)=>{
       h+='<div class="card"><h3>'+(E.groups.length>1?'Bảng '+'AB'[gi]:'Vòng tròn')+'</h3><div class="scroll"><table class="std"><thead><tr><th>Cặp</th><th>Trận</th><th>Thắng</th><th>Hiệu số</th></tr></thead><tbody>'+
         standings(e,gi).map((r,k)=>'<tr><td>'+(k+1)+'. '+esc(pname(e,r.i))+'</td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+(r.f-r.a>0?'+':'')+(r.f-r.a)+'</td></tr>').join('')+'</tbody></table></div></div>';
     });
