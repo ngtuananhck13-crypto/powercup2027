@@ -283,7 +283,7 @@ nav button.adm.on{background:var(--lime);color:var(--navy);border-color:var(--li
 const $=i=>document.getElementById(i);
 const API=(window.POWERCUP_API||'').trim();
 const MEN0=["Quang Tuân","Hoàng Duy","Tiến Đạt","Gia Huy","Hào","Minh Tiến","Tuấn Anh","Hoài Tân","Trần Bảo","Minh Trí","Trần Luật","Nam 12"],WOM0=["Ngọc Tình","Phương Linh","Thanh Nhàn","Ngọc Đài","Thảo Nguyên","Thúy Hằng","Huỳnh Tiên"];
-const VOTED0=["Quang Tuân","Ngọc Tình","Trần Bảo","Tiến Đạt","Thảo Nguyên","Minh Tiến","Thanh Nhàn","Thúy Hằng","Minh Trí","Tuấn Anh","Hoàng Duy","Ngọc Đài","Gia Huy"];
+const VOTED0=["Quang Tuân","Ngọc Tình","Phương Linh","Trần Bảo","Tiến Đạt","Thảo Nguyên","Minh Tiến","Thanh Nhàn","Thúy Hằng","Minh Trí","Tuấn Anh","Hoàng Duy","Ngọc Đài","Gia Huy"];
 const DEF={"ver":0,"men":MEN0.map((n,i)=>({n,l:i<5,v:VOTED0.includes(n)})),"women":WOM0.map((n,i)=>({n,l:i<3,v:VOTED0.includes(n)})),"ev":{},"mixSel":[],"sc":{}};
 let S0=JSON.parse(JSON.stringify(DEF));
 let S=JSON.parse(JSON.stringify(S0)),dirty=false,admin=false,PIN=localStorage.getItem('pc27pin')||'';
@@ -362,7 +362,7 @@ function koMatches(e){
   }
   if(E.groups.length===1){
     if(E.pairs.length===2){out.push({id:e+'-F',e,st:'Chung kết',a:E.groups[0][0],b:E.groups[0][1],ko:1});return out;}
-    if(E.pairs.length<3)return out;
+    if(E.pairs.length<=3)return out; /* 3 cặp: đánh vòng tròn, nhất bảng vô địch */
     const ok=groupDone(e,0),s=ok?standings(e,0):null;
     out.push({id:e+'-F',e,st:'Chung kết',a:ok?s[0].i:null,b:ok?s[1].i:null,la:'Nhất bảng',lb:'Nhì bảng',ko:1});
   }else{
@@ -525,7 +525,7 @@ function scCard(){
 function renderBoc(){
   if(!admin){$('boc').innerHTML='<h2>Bốc thăm</h2>'+(Object.keys(S.ev).length?'':'<p class="hint">BTC chưa bốc thăm. Trang tự cập nhật khi có kết quả.</p>')+'<div class="stack">'+['nam','nu','mix'].filter(e=>e!=='mix'||S.ev.mix).map(pairsCard).join('')+scCard()+'</div>';return;}
   $('boc').innerHTML='<h2>Bốc thăm</h2><div class="stack">'+pairsCard('nam')+pairsCard('nu')+pairsCard('mix')+scCard()+'</div>'+
-    '<h2>Danh sách và trưởng nhóm</h2><p class="hint">Sửa tên, tick trưởng nhóm. Mỗi trưởng nhóm được ghép ngẫu nhiên với một bạn không phải trưởng nhóm. Ô trưởng nhóm còn trống sẽ được bốc thăm từ những người còn lại. Từ 5 cặp trở lên sẽ tự chia 2 bảng, có bán kết và chung kết; 4 cặp trở xuống đánh vòng tròn rồi chung kết, riêng đôi nam nữ 4 cặp đánh thẳng bán kết và chung kết.</p>'+
+    '<h2>Danh sách và trưởng nhóm</h2><p class="hint">Sửa tên, tick trưởng nhóm. Mỗi trưởng nhóm được ghép ngẫu nhiên với một bạn không phải trưởng nhóm. Ô trưởng nhóm còn trống sẽ được bốc thăm từ những người còn lại. Từ 5 cặp trở lên sẽ tự chia 2 bảng, có bán kết và chung kết; 4 cặp đánh vòng tròn rồi chung kết, 3 cặp chỉ đánh vòng tròn, riêng đôi nam nữ 4 cặp đánh thẳng bán kết và chung kết.</p>'+
     '<div class="grid">'+peopleCard('nam')+peopleCard('nu')+'</div>';
 }
 function side(m,x){
@@ -607,11 +607,13 @@ function podium(e){
   if(e==='sc'){const m=superMatch(),w=m&&m.a!=null&&m.b!=null?winner(m):null;
     rows.push({k:'sc-1',ic:'🏆',t:'Đội thắng SUPER CLASSIC',n:w!=null?pname('sc',w):null});return rows;}
   const ko=koMatches(e),F=ko.find(m=>m.st==='Chung kết'),SF=ko.filter(m=>m.st.startsWith('Bán kết'));
-  const fw=F&&F.a!=null&&F.b!=null?winner(F):null;
+  let fw=F&&F.a!=null&&F.b!=null?winner(F):null,fl=fw!=null?(fw===F.a?F.b:F.a):null;
+  const E3=S.ev[e];
+  if(!F&&E3&&E3.groups.length===1&&E3.pairs.length===3&&groupDone(e,0)){const st=standings(e,0);fw=st[0].i;fl=st[1].i;}
   let has3=SF.length>0;
   if(!S.ev[e]){const L=e==='nam'?S.men:S.women,c=L.filter(p=>p.n.trim()).length,nm=S.men.filter(p=>p.n.trim()).length,np=e==='mix'?Math.min(S.women.filter(p=>p.n.trim()).length,nm-(Math.floor(nm/2)>=5?8:Math.floor(nm/2)>=3?4:0)):Math.floor(c/2);has3=np>=5||(e==='mix'&&np===4);}
   rows.push({k:e+'-1',ic:'🥇',t:'Vô địch',n:fw!=null?pname(e,fw):null});
-  rows.push({k:e+'-2',ic:'🥈',t:'Á quân',n:fw!=null?pname(e,fw===F.a?F.b:F.a):null});
+  rows.push({k:e+'-2',ic:'🥈',t:'Á quân',n:fl!=null?pname(e,fl):null});
   if(has3){const ls=SF.map(m=>{const w=m.a!=null&&m.b!=null?winner(m):null;return w==null?null:pname(e,w===m.a?m.b:m.a);});
     rows.push({k:e+'-3',ic:'🥉',t:'Đồng hạng ba',n:ls.some(Boolean)?ls.map(x=>x||'Chờ kết quả').join('\n'):null});}
   return rows;
@@ -752,7 +754,7 @@ function allNames(){return S.men.concat(S.women).map(p=>p.n.trim()).filter(Boole
 function renderGt(){
   $('gt').innerHTML='<div class="hero"><p class="kick">Giải cầu lông CLB Xóm Mới</p><h2>POWER CUP 2027</h2><p>Sân chơi giao lưu của CLB cầu lông Xóm Mới, cùng nhân viên, người thân và đối tác. Đánh vui, đánh hết mình, cùng ra sân!</p></div>'+
   '<div class="facts">'+[['Thời gian','Chủ nhật 10/01/2027, 16h00–18h00'],['Địa điểm','Sân The B, thuê 3 sân'],['Nội dung','Đôi nam · Đôi nữ · Đôi nam nữ'],['Đăng ký','Đến hết ngày 27/12/2026, qua bình chọn nhóm Zalo'],['Quyền lợi','Tặng áo thi đấu cho mọi VĐV'],['Giải thưởng','Bí mật đến tiệc trao giải']].map(([k,v])=>'<div class="fact"><span>'+k+'</span><b>'+v+'</b></div>').join('')+'</div>'+
-  '<div class="grid"><div class="card"><h3>Thể thức</h3><ul class="ul"><li>Mỗi nội dung có trưởng nhóm cố định. Các bạn còn lại bốc thăm ngẫu nhiên để ghép cặp với trưởng nhóm.</li><li>Từ 5 cặp trở lên chia 2 bảng đánh vòng tròn, nhất và nhì mỗi bảng vào bán kết, rồi chung kết. Từ 4 cặp trở xuống đánh vòng tròn rồi chung kết.</li><li>Đôi nam nữ: các bạn nam bị loại ở vòng bảng đôi nam được bốc thăm ghép với các bạn nữ. Nếu có 4 cặp thì đánh thẳng bán kết và chung kết, để ai cũng có lượt nghỉ và giải xong trước 18h00.</li><li>SUPER CLASSIC: trận siêu kinh điển cuối giải giữa 4 trưởng nhóm nam có điểm cao nhất, Hạng 1 + Hạng 4 gặp Hạng 2 + Hạng 3.</li><li>Mỗi trận 1 set 21 điểm. Lịch và tỷ số cập nhật trực tiếp trên trang này.</li></ul></div>'+
+  '<div class="grid"><div class="card"><h3>Thể thức</h3><ul class="ul"><li>Mỗi nội dung có trưởng nhóm cố định. Các bạn còn lại bốc thăm ngẫu nhiên để ghép cặp với trưởng nhóm.</li><li>Từ 5 cặp trở lên chia 2 bảng đánh vòng tròn, nhất và nhì mỗi bảng vào bán kết, rồi chung kết. 4 cặp đánh vòng tròn rồi chung kết. 3 cặp chỉ đánh vòng tròn, cặp nhất bảng vô địch.</li><li>Đôi nam nữ: các bạn nam bị loại ở vòng bảng đôi nam được bốc thăm ghép với các bạn nữ. Nếu có 4 cặp thì đánh thẳng bán kết và chung kết, để ai cũng có lượt nghỉ và giải xong trước 18h00.</li><li>SUPER CLASSIC: trận siêu kinh điển cuối giải giữa 4 trưởng nhóm nam có điểm cao nhất, Hạng 1 + Hạng 4 gặp Hạng 2 + Hạng 3.</li><li>Mỗi trận 1 set 21 điểm. Lịch và tỷ số cập nhật trực tiếp trên trang này.</li></ul></div>'+
   '<div class="card"><h3>Sau chung kết</h3><ul class="ul"><li>Tiệc trao giải cho các cặp vô địch và á quân.</li><li>Karaoke giao lưu cùng toàn đội.</li></ul><h3 style="margin-top:16px">Nhà tài trợ</h3><ul class="ul"><li>Công ty TNHH Kỹ thuật Điện Hưng Ngọc</li><li>Công ty TNHH Kỹ thuật TED</li></ul><h3 style="margin-top:16px">Liên hệ</h3><p class="hint" style="margin:0">Hotline/Zalo 0344 120 655 · Nhóm Zalo của giải</p></div></div>'+
   '<p class="note">Không nhận VĐV chuyên nghiệp. Ban tổ chức có quyền điều chỉnh lịch và thể thức cho phù hợp thực tế.</p>';
 }
