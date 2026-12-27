@@ -730,6 +730,8 @@ function renderGt(){
   '<div class="card"><h3>Sau chung kết</h3><ul class="ul"><li>Tiệc trao giải cho các cặp vô địch và á quân.</li><li>Karaoke giao lưu cùng toàn đội.</li></ul><h3 style="margin-top:16px">Nhà tài trợ</h3><ul class="ul"><li>Công ty TNHH Kỹ thuật Điện Hưng Ngọc</li><li>Công ty TNHH Kỹ thuật TED</li></ul><h3 style="margin-top:16px">Liên hệ</h3><p class="hint" style="margin:0">Hotline/Zalo 0344 120 655 · Nhóm Zalo của giải</p></div></div>'+
   '<p class="note">Không nhận VĐV chuyên nghiệp. Ban tổ chức có quyền điều chỉnh lịch và thể thức cho phù hợp thực tế.</p>';
 }
+/* người chỉ lấy áo, không thi đấu */
+const AO_THEM=['Hoài Tân'];
 const isNu=n=>S.women.some(p=>p.n.trim()===n);
 /* chỉ tính size gửi cho đúng mẫu đã chốt; size chọn từ mẫu cũ phải xác nhận lại */
 const okVote=v=>!!(v&&v.size&&v.picks.includes(AO.id));
@@ -738,7 +740,7 @@ function sizeTable(nu,cur){
     (nu?SIZE_NU:SIZE_NAM).map(r=>'<tr'+(r[0]===cur?' class="on"':'')+'>'+r.map((c,i)=>i?'<td>'+c+'</td>':'<th scope="row">'+c+'</th>').join('')+'</tr>').join('')+'</tbody></table></div></div>';
 }
 function renderAo(){
-  const names=allNames(),me=names.includes(localStorage.getItem('pc27me'))?localStorage.getItem('pc27me'):'';
+  const play=allNames(),names=play.concat(AO_THEM.filter(n=>!play.includes(n))),me=names.includes(localStorage.getItem('pc27me'))?localStorage.getItem('pc27me'):'';
   const mine=VOTES.find(v=>v.name===me),cur=mySize!=null?mySize:okVote(mine)?mine.size:'';
   const got=names.map(n=>VOTES.find(v=>v.name===n)).filter(okVote),left=names.filter(n=>!got.some(v=>v.name===n));
   const count=nu=>{const L=got.filter(v=>isNu(v.name)===nu);return SIZES.filter(z=>L.some(v=>v.size===z)).map(z=>z+' × '+L.filter(v=>v.size===z).length).join(' · ')||'chưa có';};
@@ -750,7 +752,7 @@ function renderAo(){
    '<button class="b l" id="vsend">Gửi size</button><span class="hint" id="vmsg" style="margin:0">'+(okVote(mine)?'Bạn đã chọn size '+esc(mine.size)+'.':mine&&mine.size?'Bạn từng chọn size '+esc(mine.size)+' cho mẫu áo cũ, xem lại bảng size rồi gửi lại nhé.':'')+'</span></div>'+
    '<p class="hint">Áo nam và áo nữ có bảng size riêng, cùng một size thì áo nữ nhỏ hơn. Nếu chiều cao và cân nặng rơi vào hai size khác nhau, chọn size lớn hơn.</p>'+
    '<div class="grid">'+(me?sizeTable(isNu(me),cur):sizeTable(false,'')+sizeTable(true,''))+'</div>'+
-   '<div class="card" style="margin-top:16px"><h3>Đã chọn size: '+got.length+'/'+names.length+' người</h3>'+
+   '<div class="card" style="margin-top:16px"><h3>Đã chọn size: '+got.length+'/'+names.length+' người</h3><p class="hint">'+play.length+' người thi đấu'+(names.length>play.length?', thêm '+(names.length-play.length)+' người chỉ lấy áo ('+names.slice(play.length).map(esc).join(', ')+')':'')+'.</p>'+
    '<ul class="ul"><li><b>Nam:</b> '+count(false)+'</li><li><b>Nữ:</b> '+count(true)+'</li></ul>'+
    (got.length?'<div class="pool ok"><b>Đã chọn:</b>'+got.map(v=>'<span>'+esc(v.name)+' · '+esc(v.size)+'</span>').join('')+'</div>':'')+
    (left.length?'<div class="pool"><b>Chưa chọn:</b>'+left.map(n=>'<span>'+esc(n)+'</span>').join('')+'</div>':'')+'</div>'+
