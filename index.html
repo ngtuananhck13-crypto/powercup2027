@@ -203,24 +203,21 @@ nav button.adm.on{background:var(--lime);color:var(--navy);border-color:var(--li
 .vbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 16px}
 .vbar label{display:flex;gap:8px;align-items:center;font-weight:700}
 .vbar select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
-.aos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px}
-.ao{align-content:start;position:relative;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:6px;cursor:pointer}
-.ao.on{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
-.ao.top{border-color:#e2b24a}
-.ao .crown{position:absolute;top:10px;right:10px;background:#e2b24a;color:#2a1a04;font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px}
-.jsy{width:100%;height:auto;max-height:220px}
-.aoname{font-weight:800;font-size:17px}
-.aov{display:flex;gap:8px;align-items:center;font-weight:600}.aov input{width:20px;height:20px;accent-color:#3d6a00}
-.meter{height:8px;background:var(--bg);border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;background:linear-gradient(90deg,#c6f432,#3d6a00)}
-.aoc{font-size:14px;font-weight:700}.aowho{font-size:13px;color:var(--mut)}
-.aoimg{display:block;aspect-ratio:1;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
-.aoimg img{width:100%;height:100%;object-fit:contain;display:block}
-.aoimg.sk{display:grid;place-items:center;padding:8px;background:var(--bg)}.aoimg.sk em{font-size:12px;color:var(--mut);text-align:center}
-.aoshop{font-size:13px;font-weight:700;color:var(--acc)}
-.aolink{font-size:14px;font-weight:700;color:var(--ink);text-decoration:underline;justify-self:start;min-height:32px;display:inline-flex;align-items:center}
-.aov{margin-top:4px}
+/* áo thi đấu */
+.aoc3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:960px}
+.aoc3 figure{margin:0;display:flex;flex-direction:column}
+.aoc3 img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;display:block;background:#141416}
+.aoc3 figure:last-child img{object-fit:contain}
+.aoc3 figcaption{font-size:14px;font-weight:700;margin-top:6px}
 .aogrp{margin:22px 0 2px;font-size:18px}
-.aostock{font-size:13px;font-weight:700;color:#2e7d32}
+.szt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.szt th,.szt td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.szt thead th{font-size:13px;color:var(--mut)}
+.szt tbody th{font-size:inherit;font-weight:800;color:var(--ink);vertical-align:middle}
+.pool.ok{border-color:var(--line)}.pool.ok b{color:var(--ink)}
+#ao{scroll-margin-top:260px}
+.szt tr.on th,.szt tr.on td{background:color-mix(in srgb,var(--acc) 18%,transparent);font-weight:800}
+@media (max-width:640px){.aoc3{grid-template-columns:repeat(2,minmax(0,1fr))}.aoc3 figure:last-child{grid-column:1/-1}.aoc3 figure:last-child img{aspect-ratio:16/10;object-fit:contain}.szt th,.szt td{padding:8px 6px;font-size:14px}}
 .lc-nv{position:absolute;inset:0;display:grid;place-items:center;z-index:3;pointer-events:none;font-size:clamp(11px,2.2vw,17px);font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.8);text-shadow:0 1px 3px rgba(0,0,0,.55);transform:rotate(-32deg);white-space:nowrap}
 .lc-nv::before{content:"";position:absolute;left:-40%;right:-40%;top:50%;height:2.1em;transform:translateY(-50%);background:rgba(200,16,46,.42);z-index:-1}
 .sch{letter-spacing:.06em;background:linear-gradient(90deg,#e2b24a,#c8102e);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -259,7 +256,7 @@ nav button.adm.on{background:var(--lime);color:var(--navy);border-color:var(--li
     <button role="tab" data-t="bxh" aria-selected="false">Bảng xếp hạng</button>
     <button role="tab" data-t="giai" aria-selected="false">Giải thưởng</button>
     <button role="tab" data-t="anh" aria-selected="false">Hình ảnh</button>
-    <button role="tab" data-t="ao" aria-selected="false">Chọn áo</button>
+    <button role="tab" data-t="ao" aria-selected="false">Áo & size</button>
     <span style="flex:1"></span><span class="upd" id="upd"></span><button class="adm" id="adm">BTC</button>
   </nav>
 </div></header>
@@ -717,35 +714,14 @@ document.addEventListener('click',ev=>{
     touch();renderBoc();return;}
 });
 /* ---------- Giới thiệu & chọn áo ---------- */
-let VOTES=[],myPicks=null;
-const AO=[
- {id:'warra-rush-tim-than',grp:'warra',name:'RUSH W-CL-12 · Tím than',shop:'Warra',price:'115.000đ/bộ áo + quần',stock:'Size S–5XL, may theo đơn',img:'img/ao-warra-rush-tim-than.webp',url:'https://aocaulongthietke.vn/bo-quan-ao-cau-long-war-cl-12-xanh-navy-dam-nam-tinh/',note:'Xanh than, vài nét trắng mảnh, cổ tim',base:'#1b2440',acc:'#e8ecf5',trim:'#e8ecf5',pat:'slash',ink:'#fff'},
- {id:'warra-nexora-tim-than',grp:'warra',name:'NEXORA W-CL-06 · Tím than',shop:'Warra',price:'115.000đ/bộ áo + quần',stock:'Size S–5XL, may theo đơn',img:'img/ao-warra-nexora-tim-than.webp',url:'https://aocaulongthietke.vn/quan-ao-cau-long-nexora-warda-w-cl-06-mau-xanh-navy/',note:'Xanh than, phối mảng trắng hai bên hông',base:'#1d2c55',acc:'#ffffff',trim:'#ffffff',pat:'slash',ink:'#fff'},
- {id:'warra-airzo-den',grp:'warra',name:'AIRZO W-CL-25 · Đen',shop:'Warra',price:'115.000đ/bộ áo + quần',stock:'Size S–5XL, may theo đơn',img:'img/ao-warra-airzo-den.webp',url:'https://aocaulongthietke.vn/ao-cau-long-airzo-den-vang-trang-sieu-nhe-thoang-khi-thiet-ke-thoi-thuong/',note:'Áo polo đen, phối vàng đồng và trắng',base:'#121212',acc:'#c9a45a',trim:'#c9a45a',pat:'slash',ink:'#fff'},
- {id:'warra-serve-do-do',grp:'warra',name:'SERVE W-CL-16 · Đỏ đô',shop:'Warra',price:'115.000đ/bộ áo + quần',stock:'Size S–5XL, may theo đơn',img:'img/ao-warra-serve-do-do.webp',url:'https://aocaulongthietke.vn/set-do-cau-long-warra-w-cl-16-mau-do-do-nang-dong/',note:'Đỏ đô, sọc be trên tay áo',base:'#6e1426',acc:'#e9dcc3',trim:'#e9dcc3',pat:'slash',ink:'#fff'}
-];
-const SIZES=['S','M','L','XL','2XL','3XL'];
-function jersey(a){
-  const id='j'+a.id,body='M95 22 L125 12 C135 32 165 32 175 12 L205 22 L268 58 L246 114 L222 103 L222 300 C180 309 120 309 78 300 L78 103 L54 114 L32 58 Z';
-  let pat='';
-  if(a.pat==='slash')pat='<path d="M40 250 L260 70 L260 112 L40 292 Z" fill="'+a.acc+'"/><path d="M40 226 L260 46 L260 56 L40 236 Z" fill="'+a.acc+'" opacity=".6"/>';
-  if(a.pat==='sleeve')pat='<path d="M205 22 L268 58 L246 114 L222 103 Z M95 22 L32 58 L54 114 L78 103 Z" fill="'+a.acc+'"/><path d="M78 230 L222 190 L222 310 L78 310 Z" fill="'+a.acc+'" opacity=".85"/><path d="M78 222 L222 182 L222 190 L78 230 Z" fill="#fff" opacity=".8"/>';
-  if(a.pat==='chevron')pat=[150,190,230].map(y=>'<path d="M60 '+(y-40)+' L150 '+y+' L240 '+(y-40)+' L240 '+(y-22)+' L150 '+(y+18)+' L60 '+(y-22)+' Z" fill="'+a.acc+'" opacity="'+(y===150?1:y===190?.7:.4)+'"/>').join('');
-  if(a.pat==='pin'){for(let x=90;x<220;x+=14)pat+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="320" stroke="'+a.acc+'" stroke-width="1.4" opacity=".55"/>';pat+='<path d="M205 22 L268 58 L262 72 L200 36 Z M95 22 L32 58 L38 72 L100 36 Z" fill="'+a.acc+'"/>';}
-  if(a.pat==='wave')pat='<path d="M30 200 C80 160 120 240 170 200 C210 168 240 200 270 186 L270 320 L30 320 Z" fill="'+a.acc+'"/><path d="M30 186 C80 146 120 226 170 186 C210 154 240 186 270 172 L270 184 C240 198 210 166 170 198 C120 238 80 158 30 198 Z" fill="#fff" opacity=".7"/>';
-  if(a.pat==='fade')pat='<rect width="300" height="320" fill="url(#'+id+'g)"/><path d="M60 300 L240 60 L250 66 L70 306 Z" fill="#fff" opacity=".8"/><path d="M80 300 L250 80 L252 96 L94 306 Z" fill="#fff" opacity=".35"/>';
-  return '<svg viewBox="0 0 300 320" class="jsy" role="img" aria-label="Áo '+esc(a.name)+'"><defs><clipPath id="'+id+'c"><path d="'+body+'"/></clipPath>'+
-    '<linearGradient id="'+id+'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+a.base+'"/><stop offset="1" stop-color="'+a.acc+'"/></linearGradient>'+
-    '<linearGradient id="'+id+'s" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs>'+
-    '<g clip-path="url(#'+id+'c)"><rect width="300" height="320" fill="'+a.base+'"/>'+pat+'<rect width="300" height="320" fill="url(#'+id+'s)"/></g>'+
-    '<path d="'+body+'" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2"/>'+
-    '<path d="M125 12 C135 32 165 32 175 12" fill="none" stroke="'+a.trim+'" stroke-width="7" stroke-linecap="round"/>'+
-    '<path d="M222 103 L246 114 M78 103 L54 114" stroke="'+a.trim+'" stroke-width="5"/>'+
-    '<text x="186" y="84" text-anchor="middle" font-family="Be Vietnam Pro,sans-serif" font-weight="900" font-size="15" fill="'+a.ink+'">POWER</text>'+
-    '<text x="186" y="101" text-anchor="middle" font-family="Be Vietnam Pro,sans-serif" font-weight="900" font-size="15" fill="'+a.ink+'">CUP</text>'+
-    '<circle cx="112" cy="86" r="13" fill="none" stroke="'+a.ink+'" stroke-width="2.5"/><text x="112" y="91" text-anchor="middle" font-family="Be Vietnam Pro,sans-serif" font-weight="900" font-size="12" fill="'+a.ink+'">27</text>'+
-    '</svg>';
-}
+let VOTES=[],mySize=null;
+/* Áo đã chốt: Warra AIRZO W-CL-25 đen, in logo ở ngực, lưng để trống */
+const AO={id:'warra-airzo-den',name:'AIRZO W-CL-25 · Đen',price:'115.000đ/bộ áo + quần',url:'https://aocaulongthietke.vn/ao-cau-long-airzo-den-vang-trang-sieu-nhe-thoang-khi-thiet-ke-thoi-thuong/',
+  imgs:[['img/ao-chot-truoc.webp','Mặt trước'],['img/ao-chot-sau.webp','Mặt sau để trống'],['img/ao-chot-logo.webp','Logo in ngực, ngang 8 cm']]};
+/* Bảng size của Warra: size, chiều cao (cm), cân nặng (kg), dài áo (cm), rộng ngực (cm) */
+const SIZE_NAM=[['S','145–159','46–53',62,46],['M','160–166','54–61',64,48],['L','166–171','62–69',66,50],['XL','172–178','70–77',68,53],['2XL','179–185','78–85',70,54],['3XL','185–190','86–90',72,56],['4XL','190–194','91–95',72,58],['5XL','trên 195','trên 95',72,60]];
+const SIZE_NU=[['S','145–150','35–40',56,42],['M','150–155','41–46',58,44],['L','155–160','47–52',60,46],['XL','158–163','53–58',62,48],['2XL','161–166','59–65',64,50],['3XL','165–170','65–70',66,52],['4XL','169–174','70–75',66,54],['5XL','trên 175','trên 75',66,56]];
+const SIZES=SIZE_NAM.map(r=>r[0]);
 function allNames(){return S.men.concat(S.women).map(p=>p.n.trim()).filter(Boolean);}
 function renderGt(){
   $('gt').innerHTML='<div class="hero"><p class="kick">Giải cầu lông CLB Xóm Mới</p><h2>POWER CUP 2027</h2><p>Sân chơi giao lưu của CLB cầu lông Xóm Mới, cùng nhân viên, người thân và đối tác. Đánh vui, đánh hết mình, cùng ra sân!</p></div>'+
@@ -754,40 +730,45 @@ function renderGt(){
   '<div class="card"><h3>Sau chung kết</h3><ul class="ul"><li>Tiệc trao giải cho các cặp vô địch và á quân.</li><li>Karaoke giao lưu cùng toàn đội.</li></ul><h3 style="margin-top:16px">Nhà tài trợ</h3><ul class="ul"><li>Công ty TNHH Kỹ thuật Điện Hưng Ngọc</li><li>Công ty TNHH Kỹ thuật TED</li></ul><h3 style="margin-top:16px">Liên hệ</h3><p class="hint" style="margin:0">Hotline/Zalo 0344 120 655 · Nhóm Zalo của giải</p></div></div>'+
   '<p class="note">Không nhận VĐV chuyên nghiệp. Ban tổ chức có quyền điều chỉnh lịch và thể thức cho phù hợp thực tế.</p>';
 }
-document.addEventListener('error',ev=>{const t=ev.target;if(t.tagName==='IMG'&&t.dataset.fb){const a=AO.find(x=>x.id===t.dataset.fb);if(a)t.parentNode.outerHTML='<span class="aoimg sk">'+jersey(a)+'<em>Không tải được ảnh, bấm link bên dưới để xem</em></span>';}},true);
-function voteCount(id){return VOTES.filter(v=>v.picks.includes(id));}
+const isNu=n=>S.women.some(p=>p.n.trim()===n);
+/* chỉ tính size gửi cho đúng mẫu đã chốt; size chọn từ mẫu cũ phải xác nhận lại */
+const okVote=v=>!!(v&&v.size&&v.picks.includes(AO.id));
+function sizeTable(nu,cur){
+  return '<div class="card"><h3>Bảng size '+(nu?'nữ':'nam')+'</h3><div class="scroll"><table class="szt"><thead><tr><th>Size</th><th>Cao (cm)</th><th>Nặng (kg)</th><th>Dài áo</th><th>Rộng ngực</th></tr></thead><tbody>'+
+    (nu?SIZE_NU:SIZE_NAM).map(r=>'<tr'+(r[0]===cur?' class="on"':'')+'>'+r.map((c,i)=>i?'<td>'+c+'</td>':'<th scope="row">'+c+'</th>').join('')+'</tr>').join('')+'</tbody></table></div></div>';
+}
 function renderAo(){
-  const names=allNames(),me=localStorage.getItem('pc27me')||'';
-  const mine=VOTES.find(v=>v.name===me);
-  if(myPicks==null)myPicks=mine?mine.picks.slice():[];
-  const max=Math.max(0,...AO.map(a=>voteCount(a.id).length));
-  let h='<h2>Chọn áo thi đấu</h2><p class="hint">Chọn tên của bạn, tích vào mẫu áo bạn thích (tích nhiều mẫu cũng được), chọn size rồi bấm Gửi. Mẫu nhiều tích nhất sẽ được đặt may. Gửi lại sẽ thay lựa chọn cũ.</p>'+
+  const names=allNames(),me=names.includes(localStorage.getItem('pc27me'))?localStorage.getItem('pc27me'):'';
+  const mine=VOTES.find(v=>v.name===me),cur=mySize!=null?mySize:okVote(mine)?mine.size:'';
+  const got=names.map(n=>VOTES.find(v=>v.name===n)).filter(okVote),left=names.filter(n=>!got.some(v=>v.name===n));
+  const count=nu=>{const L=got.filter(v=>isNu(v.name)===nu);return SIZES.filter(z=>L.some(v=>v.size===z)).map(z=>z+' × '+L.filter(v=>v.size===z).length).join(' · ')||'chưa có';};
+  let h='<h2>Áo thi đấu</h2><p class="hint">Áo của giải đã chốt: Warra '+esc(AO.name)+'. Bạn chỉ cần chọn tên, chọn size rồi bấm Gửi. Gửi lại sẽ thay size cũ.</p>'+
+   '<div class="aoc3">'+AO.imgs.map(([src,cap])=>'<figure><img src="'+src+'" alt="'+esc('Áo '+AO.name+', '+cap.toLowerCase())+'"><figcaption>'+esc(cap)+'</figcaption></figure>').join('')+'</div>'+
+   '<h3 class="aogrp">Chọn size của bạn</h3>'+
    '<div class="vbar"><label>Tên <select id="vname"><option value="">Chọn tên của bạn</option>'+names.map(n=>'<option'+(n===me?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>'+
-   '<label>Size <select id="vsize"><option value="">Chọn size</option>'+SIZES.map(z=>'<option'+(mine&&mine.size===z?' selected':'')+'>'+z+'</option>').join('')+'</select></label>'+
-   '<button class="b l" id="vsend">Gửi bình chọn</button><span class="hint" id="vmsg" style="margin:0"></span></div>'+
-   [['warra','Bộ áo + quần cầu lông Warra','4 mẫu màu tối, không sặc sỡ, có form nam và nữ. Mỗi bộ gồm áo và quần đùi, giá 115.000đ, may theo đơn và in thêm logo giải.']].map(([g,gt,gd])=>'<h3 class="aogrp">'+gt+'</h3><p class="hint" style="margin:0 0 10px">'+gd+'</p><div class="aos">'+AO.filter(a=>(a.grp||'xuong')===g).map(a=>{const vs=voteCount(a.id),n=vs.length,top=n>0&&n===max;
-     return '<label class="ao'+(myPicks.includes(a.id)?' on':'')+(top?' top':'')+'">'+(top?'<span class="crown">Đang dẫn đầu</span>':'')+'<span class="aoimg"><img src="'+a.img+'" alt="Áo '+esc(a.name)+'" loading="lazy" referrerpolicy="no-referrer" data-fb="'+a.id+'"></span>'+
-     '<span class="aoname">'+esc(a.name)+'</span><span class="aoshop">'+esc(a.shop)+' · '+esc(a.price)+'</span><span class="aowho">'+esc(a.note)+'</span>'+(a.stock?'<span class="aostock">✓ '+esc(a.stock)+'</span>':'')+'<a class="aolink" href="'+a.url+'" target="_blank" rel="noopener">Xem trên '+esc(a.shop)+' ↗</a><span class="aov"><input type="checkbox" data-ao="'+a.id+'"'+(myPicks.includes(a.id)?' checked':'')+'> Chọn mẫu này</span>'+
-     '<span class="meter"><i style="width:'+(max?n/max*100:0)+'%"></i></span><span class="aoc">'+n+' phiếu</span>'+
-     (n?'<span class="aowho">'+vs.map(v=>esc(v.name)).join(', ')+'</span>':'')+'</label>';}).join('')+'</div>').join('');
-  const sz={};VOTES.forEach(v=>{if(v.size)sz[v.size]=(sz[v.size]||0)+1;});
-  h+='<div class="card" style="margin-top:16px"><h3>Tổng hợp</h3><p class="hint" style="margin:0">'+VOTES.length+' người đã bình chọn. Size: '+(Object.keys(sz).length?SIZES.filter(z=>sz[z]).map(z=>z+' × '+sz[z]).join(' · '):'chưa có')+'</p>'+
-     (admin?'<p class="hint" style="margin:8px 0 0">Chi tiết từng người nằm ở tab "Bình chọn áo" trong Google Sheet.</p>':'')+'</div>'+
-     '<p class="note">Ảnh và giá lấy từ aocaulongthietke.vn (Warra) ngày 25/12/2026, có thể thay đổi. Mẫu nào nhiều tích nhất, BTC sẽ đặt may và in logo POWER CUP 2027.</p>';
+   '<label>Size <select id="vsize"><option value="">Chọn size</option>'+SIZES.map(z=>'<option'+(cur===z?' selected':'')+'>'+z+'</option>').join('')+'</select></label>'+
+   '<button class="b l" id="vsend">Gửi size</button><span class="hint" id="vmsg" style="margin:0">'+(okVote(mine)?'Bạn đã chọn size '+esc(mine.size)+'.':mine&&mine.size?'Bạn từng chọn size '+esc(mine.size)+' cho mẫu áo cũ, xem lại bảng size rồi gửi lại nhé.':'')+'</span></div>'+
+   '<p class="hint">Áo nam và áo nữ có bảng size riêng, cùng một size thì áo nữ nhỏ hơn. Nếu chiều cao và cân nặng rơi vào hai size khác nhau, chọn size lớn hơn.</p>'+
+   '<div class="grid">'+(me?sizeTable(isNu(me),cur):sizeTable(false,'')+sizeTable(true,''))+'</div>'+
+   '<div class="card" style="margin-top:16px"><h3>Đã chọn size: '+got.length+'/'+names.length+' người</h3>'+
+   '<ul class="ul"><li><b>Nam:</b> '+count(false)+'</li><li><b>Nữ:</b> '+count(true)+'</li></ul>'+
+   (got.length?'<div class="pool ok"><b>Đã chọn:</b>'+got.map(v=>'<span>'+esc(v.name)+' · '+esc(v.size)+'</span>').join('')+'</div>':'')+
+   (left.length?'<div class="pool"><b>Chưa chọn:</b>'+left.map(n=>'<span>'+esc(n)+'</span>').join('')+'</div>':'')+'</div>'+
+   '<p class="note">Giá '+esc(AO.price)+', may theo đơn. Bảng size lấy từ <a href="'+AO.url+'" target="_blank" rel="noopener">trang mẫu áo của Warra</a>. Ảnh áo là ảnh ghép logo để xem trước, áo thật có thể lệch màu chút ít.</p>';
   $('ao').innerHTML=h;
 }
 document.addEventListener('change',ev=>{const t=ev.target;
-  if(t.dataset&&t.dataset.ao){myPicks=myPicks.filter(x=>x!==t.dataset.ao);if(t.checked)myPicks.push(t.dataset.ao);t.closest('.ao').classList.toggle('on',t.checked);}
-  if(t.id==='vname'){localStorage.setItem('pc27me',t.value);const m=VOTES.find(v=>v.name===t.value);myPicks=m?m.picks.slice():[];renderAo();}
+  if(t.id==='vname'){localStorage.setItem('pc27me',t.value);mySize=null;renderAo();$('vname').focus();}
+  if(t.id==='vsize'){mySize=t.value;renderAo();$('vsize').focus();}
 });
 document.addEventListener('click',async ev=>{const t=ev.target.closest('#vsend');if(!t)return;
   const name=$('vname').value,size=$('vsize').value;
   if(!name){$('vmsg').textContent='Chọn tên của bạn trước nhé.';return;}
-  if(!myPicks.length){$('vmsg').textContent='Tích ít nhất một mẫu áo.';return;}
+  if(!size){$('vmsg').textContent='Chọn size trước nhé.';return;}
   if(!API){$('vmsg').textContent='Trang chưa kết nối Google Sheet.';return;}
   t.disabled=true;$('vmsg').textContent='Đang gửi…';
-  try{const d=await api({action:'vote',name,picks:myPicks,size});
-    if(d.ok&&d.votes){VOTES=d.votes;renderAo();$('vmsg').textContent='Đã ghi nhận, cảm ơn bạn!';}
+  try{const d=await api({action:'vote',name,picks:[AO.id],size});
+    if(d.ok&&d.votes){VOTES=d.votes;mySize=null;renderAo();$('vmsg').textContent='Đã ghi nhận size '+size+', cảm ơn bạn!';}
     else $('vmsg').textContent='Chưa gửi được. BTC cần cập nhật Apps Script.';}
   catch(e){$('vmsg').textContent='Chưa gửi được, kiểm tra mạng rồi thử lại.';}
   t.disabled=false;
