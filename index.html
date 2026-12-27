@@ -315,7 +315,7 @@ function mixPool(){
 }
 function drawMix(){
   const men=shuffle(mixPool().men);
-  const wom=S.women.map(p=>p.n.trim()).filter(Boolean);
+  const wom=shuffle(S.women.map(p=>p.n.trim()).filter(Boolean));
   const k=Math.min(men.length,wom.length);
   if(k<2)return 'Cần ít nhất 2 bạn nam để ghép với nữ.';
   setEvent('mix',wom.slice(0,k).map((w,i)=>[men[i],w]),men.slice(k).concat(wom.slice(k)));
