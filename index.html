@@ -281,7 +281,8 @@ const $=i=>document.getElementById(i);
 const API=(window.POWERCUP_API||'').trim();
 const MEN0=["Quang Tuân","Hoàng Duy","Tiến Đạt","Gia Huy","Minh Tiến","Tuấn Anh","Trần Bảo","Minh Trí"],WOM0=["Ngọc Tình","Phương Linh","Thanh Nhàn","Ngọc Đài","Thảo Nguyên","Thúy Hằng"];
 const VOTED0=["Quang Tuân","Ngọc Tình","Phương Linh","Trần Bảo","Tiến Đạt","Thảo Nguyên","Minh Tiến","Thanh Nhàn","Thúy Hằng","Minh Trí","Tuấn Anh","Hoàng Duy","Ngọc Đài","Gia Huy"];
-const DEF={"ver":0,"men":MEN0.map((n,i)=>({n,l:i<4,v:VOTED0.includes(n)})),"women":WOM0.map((n,i)=>({n,l:i<3,v:VOTED0.includes(n)})),"ev":{},"mixSel":[],"sc":{}};
+const NOMIX0=["Tuấn Anh"]; /* nam chủ động không đánh đôi nam nữ */
+const DEF={"ver":0,"men":MEN0.map((n,i)=>({n,l:i<4,v:VOTED0.includes(n),x:NOMIX0.includes(n)})),"women":WOM0.map((n,i)=>({n,l:i<3,v:VOTED0.includes(n)})),"ev":{},"mixSel":[],"sc":{}};
 let S0=JSON.parse(JSON.stringify(DEF));
 let S=JSON.parse(JSON.stringify(S0)),dirty=false,admin=false,PIN=localStorage.getItem('pc27pin')||'';
 const EV={nam:'Đôi nam',nu:'Đôi nữ',mix:'Đôi nam nữ',sc:'SUPER CLASSIC'};
@@ -306,11 +307,14 @@ function drawPairs(e){
   setEvent(e,pairs,rest.slice(k));
   return '';
 }
+const cntN=L=>L.filter(p=>p.n.trim()).length;
+/* 8-9 nam và từ 6 nữ: đôi nam đánh vòng tròn, đôi nam nữ 6 cặp */
+const rrOn=()=>Math.floor(cntN(S.men)/2)===4&&cntN(S.women)>=6;
+const mixOff=()=>S.men.filter(p=>p.x&&p.n.trim()).map(p=>p.n.trim());
 function mixPool(){
   const all=S.men.map(p=>p.n.trim()).filter(Boolean);
-  const N=S.ev.nam;
-  if(N&&N.fmt==='rr'){if(!groupDone('nam',0))return{men:all,out:false};
-    const ch=N.pairs[standings('nam',0)[0].i];return{men:all.filter(n=>!ch.includes(n)),out:true};}
+  /* bốc ngay từ đầu: trừ các bạn chủ động nghỉ, dư bao nhiêu nam thì bốc thăm nghỉ bấy nhiêu */
+  if(rrOn())return{men:all.filter(n=>!mixOff().includes(n)),out:true};
   const ko=koMatches('nam').filter(m=>m.ko===1);
   if(!ko.length||!ko.every(m=>m.a!=null&&m.b!=null))return{men:all,out:false};
   const still=new Set();ko.forEach(m=>[m.a,m.b].forEach(i=>S.ev.nam.pairs[i].forEach(n=>still.add(n))));
@@ -321,19 +325,19 @@ function drawMix(){
   const wom=shuffle(S.women.map(p=>p.n.trim()).filter(Boolean));
   const k=Math.min(men.length,wom.length);
   if(k<2)return 'Cần ít nhất 2 bạn nam để ghép với nữ.';
-  setEvent('mix',wom.slice(0,k).map((w,i)=>[men[i],w]),men.slice(k).concat(wom.slice(k)));
+  setEvent('mix',wom.slice(0,k).map((w,i)=>[men[i],w]),(rrOn()?mixOff():[]).concat(men.slice(k),wom.slice(k)));
   return '';
 }
 /* Thể thức theo số cặp, idx là thứ tự các cặp:
-   'rr'  đôi nam 4 cặp khi có từ 6 nữ: chỉ đánh vòng tròn, cặp nhất bảng vô địch, 6 nam còn lại đánh đôi nam nữ
+   'rr'  đôi nam 4 cặp khi có từ 6 nữ: chỉ đánh vòng tròn, cặp nhất bảng vô địch
    'b2'  đôi nam nữ 6 cặp: 3 trận vòng 1, hai cặp thắng có hiệu số cao nhất vào chung kết
    'ko'  đôi nam nữ 4 cặp: bán kết rồi chung kết */
 function format(e,idx){
-  const n=idx.length,nw=S.women.filter(p=>p.n.trim()).length;
+  const n=idx.length;
   if(e==='mix'&&n===4)return{groups:[idx.slice(0,2),idx.slice(2)],fmt:'ko'};
-  if(e==='mix'&&n===6&&S.ev.nam&&S.ev.nam.fmt==='rr')return{groups:[idx.slice(0,2),idx.slice(2,4),idx.slice(4)],fmt:'b2'};
+  if(e==='mix'&&n===6&&rrOn())return{groups:[idx.slice(0,2),idx.slice(2,4),idx.slice(4)],fmt:'b2'};
   const groups=n<=4?[idx]:[idx.filter((_,i)=>i%2===0),idx.filter((_,i)=>i%2===1)];
-  return e==='nam'&&n===4&&nw>=6?{groups,fmt:'rr'}:{groups};
+  return e==='nam'&&rrOn()?{groups,fmt:'rr'}:{groups};
 }
 const isKo=E=>E.fmt==='ko'||E.fmt==='b2';
 const grpName=(E,gi)=>E.fmt==='ko'?'Bán kết '+(gi+1):E.fmt==='b2'?'Vòng 1, trận '+(gi+1):E.groups.length>1?'Bảng '+'AB'[gi]:'Vòng tròn';
@@ -418,7 +422,7 @@ function superMatch(){
   return{id:'sc-1',e:'sc',st:'Top 4 trưởng nhóm nam',a:P?0:null,b:P?1:null,la:'Hạng 1 + Hạng 4 trưởng nhóm',lb:'Hạng 2 + Hạng 3 trưởng nhóm',ko:3};
 }
 function allMatches(){const L=baseMatches(),m=superMatch();if(m)L.push(m);return L;}
-/* Đôi nam nữ chỉ bốc thăm khi đôi nam có kết quả. Trước đó vẫn giữ chỗ trong lịch. */
+/* Đã bốc đôi nam mà chưa bốc đôi nam nữ thì vẫn giữ chỗ trong lịch. */
 function ghostMix(){
   const N=S.ev.nam;if(!N||N.fmt!=='rr'||S.ev.mix)return[];
   const men=N.pairs.flat(),wom=S.women.map(p=>p.n.trim()).filter(Boolean),t='Chờ bốc thăm';
@@ -496,7 +500,7 @@ function peopleCard(e){
   const L=e==='nam'?S.men:S.women,key=e==='nam'?'men':'women';
   const nl=L.filter(p=>p.l).length;
   return '<div class="card"><h3>'+(e==='nam'?'Nam':'Nữ')+' ('+L.length+' người, '+nl+' trưởng nhóm)</h3><div class="plist">'+
-    L.map((p,i)=>'<div class="prow"><input type="text" id="'+key+'-'+i+'" data-k="'+key+'" data-i="'+i+'" value="'+esc(p.n)+'" aria-label="Tên"><label class="ld"><input type="checkbox" data-lk="'+key+'" data-i="'+i+'"'+(p.l?' checked':'')+'> Trưởng nhóm</label><label class="ld"><input type="checkbox" data-vk="'+key+'" data-i="'+i+'"'+(p.v?' checked':'')+'> Đã bình chọn</label></div>').join('')+
+    L.map((p,i)=>'<div class="prow"><input type="text" id="'+key+'-'+i+'" data-k="'+key+'" data-i="'+i+'" value="'+esc(p.n)+'" aria-label="Tên"><label class="ld"><input type="checkbox" data-lk="'+key+'" data-i="'+i+'"'+(p.l?' checked':'')+'> Trưởng nhóm</label><label class="ld"><input type="checkbox" data-vk="'+key+'" data-i="'+i+'"'+(p.v?' checked':'')+'> Đã bình chọn</label>'+(e==='nam'?'<label class="ld"><input type="checkbox" data-xk="'+i+'"'+(p.x?' checked':'')+'> Nghỉ đôi nam nữ</label>':'')+'</div>').join('')+
     '</div><div class="btns"><button class="b g" data-add="'+key+'">Thêm người</button>'+(L.length>2?'<button class="b g" data-del="'+key+'">Bớt người cuối</button>':'')+'</div></div>';
 }
 let justDrawn=null;
@@ -536,7 +540,8 @@ function board(e){
     (n==null?'<span class="lc-q">?</span>':(AV[n.trim()]?'<img src="'+esc(AV[n.trim()])+'" alt="" loading="lazy">':ANIsvg(aniIdx(n))))+'</div><div class="lc-role">'+role+(n!=null?' · '+ANI[aniIdx(n)][0]:'')+'</div><div class="lc-name">'+(n==null?'Chưa xác định':esc(short(n)))+'</div><div class="lc-bar"><i></i>'+tag+'<span>'+(e==='sc'?'Đội ':'Cặp ')+(i+1)+'</span></div></div></div>';
   let h='<div class="board">'+top.map((t,i)=>'<div class="duo">'+lc(t,'gold',e==='sc'?'Hạng '+(i+1):e==='mix'?'Nữ':'Trưởng nhóm',i,E&&e!=='mix'&&i>=nl)+'<div class="x" aria-hidden="true">✕</div>'+
     lc(bot[i]||null,e==='sc'?'gold':'plat',e==='sc'?'Hạng '+(4-i):bot[i]?(e==='mix'?'Nam':'Đồng đội'):'Chờ bốc thăm',i,!!bot[i])+'</div>').join('')+'</div>';
-  if(pool.length)h+='<div class="pool"><b>'+(E?'Chưa có cặp:':e==='mix'?'Nam bốc thăm:':'Bốc thăm:')+'</b>'+pool.map(n=>'<span>'+esc(short(n))+'</span>').join('')+'</div>';
+  if(pool.length)h+='<div class="pool"><b>'+(E?(e==='mix'&&rrOn()?'Nghỉ đôi nam nữ:':'Chưa có cặp:'):e==='mix'?'Nam bốc thăm:':'Bốc thăm:')+'</b>'+pool.map(n=>'<span>'+esc(short(n))+'</span>').join('')+'</div>';
+  if(e==='mix'&&!E&&rrOn()&&mixOff().length)h+='<div class="pool"><b>Chủ động nghỉ:</b>'+mixOff().map(n=>'<span>'+esc(short(n))+'</span>').join('')+'</div>';
   return h;
 }
 function pairsCard(e){
@@ -544,7 +549,7 @@ function pairsCard(e){
   let h='<div class="card"><h3>'+EV[e]+'</h3>';
   if(!admin){}else if(e==='mix'){
     const mp=mixPool();
-    h+='<p class="hint">'+(S.ev.nam&&S.ev.nam.fmt==='rr'?(mp.out?'Nam bốc thăm là 6 bạn không vô địch đôi nam, ghép với 6 bạn nữ.':'Chờ đôi nam đánh xong rồi hãy bốc: 6 bạn nam không vô địch sẽ ghép với 6 bạn nữ. Nếu bốc bây giờ thì bốc từ tất cả nam.'):mp.out?'Nam bốc thăm là các bạn bị loại ở vòng bảng đôi nam.':'Khi đôi nam có kết quả vòng bảng, nam bốc thăm sẽ là các bạn bị loại. Hiện chưa có kết quả nên bốc từ tất cả nam.')+'</p><div class="btns"><button class="b" data-draw="mix">'+(E?'Bốc thăm lại':'Bốc thăm')+' đôi nam nữ</button></div>';
+    h+='<p class="hint">'+(rrOn()?'Bốc được ngay từ đầu. Có '+mp.men.length+' nam bốc thăm với '+cntN(S.women)+' nữ'+(mp.men.length>cntN(S.women)?', bạn nam nào không bốc trúng cặp thì nghỉ nội dung này':'')+'. Ai chủ động nghỉ thì tick ở danh sách bên dưới.':mp.out?'Nam bốc thăm là các bạn bị loại ở vòng bảng đôi nam.':'Khi đôi nam có kết quả vòng bảng, nam bốc thăm sẽ là các bạn bị loại. Hiện chưa có kết quả nên bốc từ tất cả nam.')+'</p><div class="btns"><button class="b" data-draw="mix">'+(E?'Bốc thăm lại':'Bốc thăm')+' đôi nam nữ</button></div>';
   }else{
     h+='<div class="btns"><button class="b" data-draw="'+e+'">'+(E?'Bốc thăm lại':'Bốc thăm')+' '+EV[e].toLowerCase()+'</button></div>';
   }
@@ -562,7 +567,7 @@ function scCard(){
 function renderBoc(){
   if(!admin){$('boc').innerHTML='<h2>Bốc thăm</h2>'+(Object.keys(S.ev).length?'':'<p class="hint">BTC chưa bốc thăm. Trang tự cập nhật khi có kết quả.</p>')+'<div class="stack">'+['nam','nu','mix'].filter(e=>e!=='mix'||S.ev.mix).map(pairsCard).join('')+scCard()+'</div>';return;}
   $('boc').innerHTML='<h2>Bốc thăm</h2><div class="stack">'+pairsCard('nam')+pairsCard('nu')+pairsCard('mix')+scCard()+'</div>'+
-    '<h2>Danh sách và trưởng nhóm</h2><p class="hint">Sửa tên, tick trưởng nhóm. Mỗi trưởng nhóm được ghép ngẫu nhiên với một bạn không phải trưởng nhóm. Ô trưởng nhóm còn trống sẽ được bốc thăm từ những người còn lại. Với 8 nam và 6 nữ: đôi nam và đôi nữ đánh vòng tròn, cặp nhất bảng vô địch; 6 nam không vô địch bốc thăm với 6 nữ để đánh đôi nam nữ. Nếu đổi số người, thể thức và lịch tự tính lại.</p>'+
+    '<h2>Danh sách và trưởng nhóm</h2><p class="hint">Sửa tên, tick trưởng nhóm. Mỗi trưởng nhóm được ghép ngẫu nhiên với một bạn không phải trưởng nhóm. Ô trưởng nhóm còn trống sẽ được bốc thăm từ những người còn lại. Với 8 nam và 6 nữ: đôi nam và đôi nữ đánh vòng tròn, cặp nhất bảng vô địch; đôi nam nữ bốc thăm ngay từ đầu, 6 nam với 6 nữ, 2 nam nghỉ. Nếu đổi số người, thể thức và lịch tự tính lại.</p>'+
     '<div class="grid">'+peopleCard('nam')+peopleCard('nu')+'</div>';
 }
 function side(m,x){
@@ -651,8 +656,7 @@ function podium(e){
   if(!S.ev[e]){const L=e==='nam'?S.men:S.women,c=L.filter(p=>p.n.trim()).length,nm=S.men.filter(p=>p.n.trim()).length,np=e==='mix'?Math.min(S.women.filter(p=>p.n.trim()).length,nm-(Math.floor(nm/2)>=5?8:Math.floor(nm/2)>=3?4:0)):Math.floor(c/2);has3=np>=5||(e==='mix'&&np===4);}
   rows.push({k:e+'-1',ic:'🥇',t:'Vô địch',n:fw!=null?pname(e,fw):null});
   rows.push({k:e+'-2',ic:'🥈',t:'Á quân',n:fl!=null?pname(e,fl):null});
-  const nMen=S.men.filter(p=>p.n.trim()).length,nWom=S.women.filter(p=>p.n.trim()).length;
-  if(e==='mix'&&(E3?E3.fmt==='b2':Math.floor(nMen/2)===4&&nWom>=6)){const W=E3?b2Winners(ko.filter(m=>m.ko===1)):null;
+  if(e==='mix'&&(E3?E3.fmt==='b2':rrOn())){const W=E3?b2Winners(ko.filter(m=>m.ko===1)):null;
     rows.push({k:e+'-3',ic:'🥉',t:'Hạng ba',n:W?pname(e,W[2]):null});return rows;}
   if(has3){const ls=SF.map(m=>{const w=m.a!=null&&m.b!=null?winner(m):null;return w==null?null:pname(e,w===m.a?m.b:m.a);});
     rows.push({k:e+'-3',ic:'🥉',t:'Đồng hạng ba',n:ls.some(Boolean)?ls.map(x=>x||'Chờ kết quả').join('\n'):null});}
@@ -734,6 +738,7 @@ document.addEventListener('change',ev=>{
   if(t.dataset.lk){S[t.dataset.lk][+t.dataset.i].l=t.checked;touch();renderBoc();return;}
   if(t.dataset.fun){S.fun=S.fun||{};S.fun[t.dataset.fun]=t.value;touch();renderGiai();return;}
   if(t.dataset.pz){S.prize=S.prize||{};S.prize[t.dataset.pz]=t.value.trim();touch();return;}
+  if(t.dataset.xk!=null){S.men[+t.dataset.xk].x=t.checked;touch();renderBoc();return;}
   if(t.dataset.vk){S[t.dataset.vk][+t.dataset.i].v=t.checked;touch();renderBoc();return;}
   if(t.dataset.mix!=null){const n=t.dataset.mix;S.mixSel=S.mixSel.filter(x=>x!==n);if(t.checked)S.mixSel.push(n);touch();return;}
   if(t.dataset.s){const id=t.dataset.s;S.sc[id]=S.sc[id]||['',''];S.sc[id][+t.dataset.k]=t.value===''?'':Math.max(0,Math.min(40,+t.value));touch();const keep=t.id;render();const el=$(keep);if(el){el.focus();}return;}
@@ -767,7 +772,7 @@ function allNames(){return S.men.concat(S.women).map(p=>p.n.trim()).filter(Boole
 function renderGt(){
   $('gt').innerHTML='<div class="hero"><p class="kick">Giải cầu lông CLB Xóm Mới</p><h2>POWER CUP 2027</h2><p>Sân chơi giao lưu của CLB cầu lông Xóm Mới, cùng nhân viên, người thân và đối tác. Đánh vui, đánh hết mình, cùng ra sân!</p></div>'+
   '<div class="facts">'+[['Thời gian','Chủ nhật 10/01/2027, 16h00–18h00'],['Địa điểm','Sân The B, thuê 3 sân'],['Nội dung','Đôi nam · Đôi nữ · Đôi nam nữ'],['Đăng ký','Đến hết ngày 27/12/2026, qua bình chọn nhóm Zalo'],['Quyền lợi','Tặng áo thi đấu cho mọi VĐV'],['Giải thưởng','Bí mật đến tiệc trao giải']].map(([k,v])=>'<div class="fact"><span>'+k+'</span><b>'+v+'</b></div>').join('')+'</div>'+
-  '<div class="grid"><div class="card"><h3>Thể thức</h3><ul class="ul"><li>Mỗi nội dung có trưởng nhóm cố định. Các bạn còn lại bốc thăm ngẫu nhiên để ghép cặp với trưởng nhóm.</li><li>Đôi nam (4 cặp) và đôi nữ (3 cặp): đánh vòng tròn, mỗi cặp gặp tất cả các cặp khác. Cặp nhất bảng vô địch, cặp nhì á quân. Bằng số trận thắng thì xét hiệu số.</li><li>Đôi nam nữ (6 cặp): cả 6 bạn nữ đều được đánh, bốc thăm với 6 bạn nam không vô địch đôi nam. Vòng 1 đánh 3 trận, hai cặp thắng có hiệu số cao nhất vào chung kết, cặp thắng còn lại hạng ba.</li><li>SUPER CLASSIC: trận siêu kinh điển cuối giải giữa 4 trưởng nhóm nam có điểm cao nhất, Hạng 1 + Hạng 4 gặp Hạng 2 + Hạng 3.</li><li>Mỗi trận 1 set 21 điểm. Lịch và tỷ số cập nhật trực tiếp trên trang này.</li></ul></div>'+
+  '<div class="grid"><div class="card"><h3>Thể thức</h3><ul class="ul"><li>Mỗi nội dung có trưởng nhóm cố định. Các bạn còn lại bốc thăm ngẫu nhiên để ghép cặp với trưởng nhóm.</li><li>Đôi nam (4 cặp) và đôi nữ (3 cặp): đánh vòng tròn, mỗi cặp gặp tất cả các cặp khác. Cặp nhất bảng vô địch, cặp nhì á quân. Bằng số trận thắng thì xét hiệu số.</li><li>Đôi nam nữ (6 cặp): bốc thăm ngay từ đầu. Cả 6 bạn nữ đều được đánh. Nam có 8 bạn nên 2 bạn nghỉ: 1 bạn BTC chủ động nghỉ, 1 bạn do bốc thăm. Vòng 1 đánh 3 trận, hai cặp thắng có hiệu số cao nhất vào chung kết, cặp thắng còn lại hạng ba.</li><li>SUPER CLASSIC: trận siêu kinh điển cuối giải giữa 4 trưởng nhóm nam có điểm cao nhất, Hạng 1 + Hạng 4 gặp Hạng 2 + Hạng 3.</li><li>Mỗi trận 1 set 21 điểm. Lịch và tỷ số cập nhật trực tiếp trên trang này.</li></ul></div>'+
   '<div class="card"><h3>Sau chung kết</h3><ul class="ul"><li>Tiệc trao giải cho các cặp vô địch và á quân.</li><li>Karaoke giao lưu cùng toàn đội.</li></ul><h3 style="margin-top:16px">Nhà tài trợ</h3><ul class="ul"><li>Công ty TNHH Kỹ thuật Điện Hưng Ngọc</li><li>Công ty TNHH Kỹ thuật TED</li></ul><h3 style="margin-top:16px">Liên hệ</h3><p class="hint" style="margin:0">Hotline/Zalo 0344 120 655 · Nhóm Zalo của giải</p></div></div>'+
   '<p class="note">Không nhận VĐV chuyên nghiệp. Ban tổ chức có quyền điều chỉnh lịch và thể thức cho phù hợp thực tế.</p>';
 }
@@ -842,7 +847,7 @@ function pairRows(){
   const rows=[['Nội dung','Bảng','Cặp','VĐV 1','VĐV 2']];
   for(const e of['nam','nu','mix']){const E=S.ev[e];if(!E)continue;
     E.groups.forEach((g,gi)=>g.forEach(i=>rows.push([EV[e],grpName(E,gi),String(i+1),E.pairs[i][0],E.pairs[i][1]])));
-    if(E.bench.length)rows.push([EV[e],'Chưa có cặp','',E.bench.join(', '),'']);}
+    if(E.bench.length)rows.push([EV[e],(e==='mix'&&rrOn()?'Nghỉ đôi nam nữ':'Chưa có cặp'),'',E.bench.join(', '),'']);}
   return rows;
 }
 function schedRows(){
