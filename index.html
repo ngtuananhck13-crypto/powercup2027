@@ -284,8 +284,14 @@ const $=i=>document.getElementById(i);
 const API=(window.POWERCUP_API||'').trim();
 const MEN0=["Quang Tuân","Hoàng Duy","Tiến Đạt","Gia Huy","Minh Tiến","Tuấn Anh","Trần Bảo","Minh Trí"],WOM0=["Ngọc Tình","Phương Linh","Thanh Nhàn","Ngọc Đài","Thảo Nguyên","Thúy Hằng"];
 const VOTED0=["Quang Tuân","Ngọc Tình","Phương Linh","Trần Bảo","Tiến Đạt","Thảo Nguyên","Minh Tiến","Thanh Nhàn","Thúy Hằng","Minh Trí","Tuấn Anh","Hoàng Duy","Ngọc Đài","Gia Huy"];
-const NOMIX0=["Tuấn Anh"]; /* nam chủ động không đánh đôi nam nữ */
-const DEF={"ver":0,"men":MEN0.map((n,i)=>({n,l:i<4,v:VOTED0.includes(n),x:NOMIX0.includes(n)})),"women":WOM0.map((n,i)=>({n,l:i<3,v:VOTED0.includes(n)})),"ev":{},"mixSel":[],"sc":{}};
+/* Kết quả bốc thăm giấy tối 29/12/2026. Đôi nam nữ: cặp 1 gặp 2, 3 gặp 4, 5 gặp 6 */
+const EV0={
+  nam:{pairs:[["Quang Tuân","Minh Tiến"],["Gia Huy","Tuấn Anh"],["Hoàng Duy","Minh Trí"],["Tiến Đạt","Trần Bảo"]],bench:[],groups:[[0,1,2,3]],fmt:"rr"},
+  nu:{pairs:[["Phương Linh","Thúy Hằng"],["Ngọc Tình","Ngọc Đài"],["Thanh Nhàn","Thảo Nguyên"]],bench:[],groups:[[0,1,2]]},
+  mix:{pairs:[["Tuấn Anh","Ngọc Tình"],["Hoàng Duy","Phương Linh"],["Minh Trí","Thanh Nhàn"],["Gia Huy","Ngọc Đài"],["Trần Bảo","Thảo Nguyên"],["Tiến Đạt","Thúy Hằng"]],bench:["Quang Tuân","Minh Tiến"],groups:[[0,1],[2,3],[4,5]],fmt:"b2"}
+};
+const NOMIX0=[]; /* nam chủ động không đánh đôi nam nữ */
+const DEF={"ver":0,"men":MEN0.map((n,i)=>({n,l:i<4,v:VOTED0.includes(n),x:NOMIX0.includes(n)})),"women":WOM0.map((n,i)=>({n,l:i<3,v:VOTED0.includes(n)})),"ev":EV0,"mixSel":[],"sc":{}};
 let S0=JSON.parse(JSON.stringify(DEF));
 let S=JSON.parse(JSON.stringify(S0)),dirty=false,admin=false,PIN=localStorage.getItem('pc27pin')||'';
 const EV={nam:'Đôi nam',nu:'Đôi nữ',mix:'Đôi nam nữ',sc:'SUPER CLASSIC'};
@@ -826,7 +832,7 @@ function allNames(){return S.men.concat(S.women).map(p=>p.n.trim()).filter(Boole
 function renderGt(){
   $('gt').innerHTML='<div class="hero"><p class="kick">Giải cầu lông CLB Xóm Mới</p><h2>POWER CUP 2027</h2><p>Sân chơi giao lưu của CLB cầu lông Xóm Mới, cùng nhân viên, người thân và đối tác. Đánh vui, đánh hết mình, cùng ra sân!</p></div>'+
   '<div class="facts">'+[['Thời gian','Chủ nhật 10/01/2027, 16h00–18h00'],['Địa điểm','Sân The B, thuê 3 sân'],['Nội dung','Đôi nam · Đôi nữ · Đôi nam nữ'],['Đăng ký','Đến hết ngày 27/12/2026, qua bình chọn nhóm Zalo'],['Quyền lợi','Tặng áo thi đấu cho mọi VĐV'],['Giải thưởng','Bí mật đến tiệc trao giải']].map(([k,v])=>'<div class="fact"><span>'+k+'</span><b>'+v+'</b></div>').join('')+'</div>'+
-  '<div class="grid"><div class="card"><h3>Thể thức</h3><ul class="ul"><li>Mỗi nội dung có trưởng nhóm cố định. Các bạn còn lại bốc thăm ngẫu nhiên để ghép cặp với trưởng nhóm.</li><li>Đôi nam (4 cặp) và đôi nữ (3 cặp): đánh vòng tròn, mỗi cặp gặp tất cả các cặp khác. Cặp nhất bảng vô địch, cặp nhì á quân. Bằng số trận thắng thì xét hiệu số.</li><li>Đôi nam nữ (6 cặp): bốc thăm ngay từ đầu. Cả 6 bạn nữ đều được đánh. Nam có 8 bạn nên 2 bạn nghỉ: 1 bạn BTC chủ động nghỉ, 1 bạn do bốc thăm. Vòng 1 đánh mở màn 3 trận. Hai cặp thắng có hiệu số cao nhất vào chung kết, cặp thắng còn lại tranh hạng ba, hai cặp cuối tranh hạng năm.</li><li>SUPER CLASSIC: trận siêu kinh điển cuối giải giữa 4 trưởng nhóm nam có điểm cao nhất, Hạng 1 + Hạng 4 gặp Hạng 2 + Hạng 3.</li><li>Mỗi trận 1 set 21 điểm. Lịch và tỷ số cập nhật trực tiếp trên trang này.</li></ul></div>'+
+  '<div class="grid"><div class="card"><h3>Thể thức</h3><ul class="ul"><li>Mỗi nội dung có trưởng nhóm cố định. Các bạn còn lại bốc thăm ngẫu nhiên để ghép cặp với trưởng nhóm.</li><li>Đôi nam (4 cặp) và đôi nữ (3 cặp): đánh vòng tròn, mỗi cặp gặp tất cả các cặp khác. Cặp nhất bảng vô địch, cặp nhì á quân. Bằng số trận thắng thì xét hiệu số.</li><li>Đôi nam nữ (6 cặp): bốc thăm ngay từ đầu. Cả 6 bạn nữ đều được đánh. Nam có 8 bạn nên 2 bạn nghỉ nội dung này. Vòng 1 đánh mở màn 3 trận. Hai cặp thắng có hiệu số cao nhất vào chung kết, cặp thắng còn lại tranh hạng ba, hai cặp cuối tranh hạng năm.</li><li>SUPER CLASSIC: trận siêu kinh điển cuối giải giữa 4 trưởng nhóm nam có điểm cao nhất, Hạng 1 + Hạng 4 gặp Hạng 2 + Hạng 3.</li><li>Mỗi trận 1 set 21 điểm. Lịch và tỷ số cập nhật trực tiếp trên trang này.</li></ul></div>'+
   '<div class="card"><h3>Sau chung kết</h3><ul class="ul"><li>Tiệc trao giải cho các cặp vô địch và á quân.</li><li>Karaoke giao lưu cùng toàn đội.</li></ul><h3 style="margin-top:16px">Nhà tài trợ</h3><ul class="ul"><li>Công ty TNHH Kỹ thuật Điện Hưng Ngọc</li><li>Công ty TNHH Kỹ thuật TED</li></ul><h3 style="margin-top:16px">Liên hệ</h3><p class="hint" style="margin:0">Hotline/Zalo 0344 120 655 · Nhóm Zalo của giải</p></div></div>'+
   '<p class="note">Không nhận VĐV chuyên nghiệp. Ban tổ chức có quyền điều chỉnh lịch và thể thức cho phù hợp thực tế.</p>';
 }
